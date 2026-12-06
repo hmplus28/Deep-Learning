@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>یادگیری عمیق پروژه‌محور — PyTorch و TensorFlow</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link id="hl-light" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+<link id="hl-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" disabled>
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#1d2433;--mute:#6b7488;--line:#e3e6ef;--brand:#6c5ce7;--brand2:#00b894;--code:#f3f4f9;
+--tip:#e8f8f1;--tipb:#00b894;--warn:#fff4e5;--warnb:#f39c12;--ex:#eef0ff;--exb:#6c5ce7;--key:#ffeef0;--keyb:#e84393;--info:#e8f4fd;--infob:#0984e3;--shadow:0 4px 24px rgba(30,40,80,.08)}
+[data-theme=dark]{--bg:#0f1220;--panel:#171b2e;--ink:#e6e9f5;--mute:#9aa3bd;--line:#262c47;--brand:#a29bfe;--brand2:#55efc4;--code:#0d1020;
+--tip:#10312a;--warn:#33270f;--ex:#1d2048;--key:#3a1524;--info:#0f2a40;--shadow:0 4px 24px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:2;font-size:16px}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px;height:56px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{font-family:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:10px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.6}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{opacity:.9;color:#fff}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr) 230px;gap:0;max-width:1700px;margin:0 auto}
+aside#side{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:14px;border-left:1px solid var(--line);background:var(--panel)}
+#search{width:100%;font-family:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:.4s}
+.proglabel{font-size:12px;color:var(--mute);margin-bottom:10px}
+.nav a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.7}
+.nav a:hover{background:var(--bg)}
+.nav a.active{background:var(--ex);color:var(--brand);font-weight:700}
+.nav a .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px;color:#fff}
+.nav a.done .dot{background:var(--brand2);border-color:var(--brand2)}
+.nav .part{font-size:12px;color:var(--mute);margin:12px 6px 2px;font-weight:700}
+main{padding:28px clamp(16px,3vw,48px) 80px;min-width:0}
+article{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:clamp(18px,3vw,44px);border:1px solid var(--line)}
+article h1{font-size:30px;line-height:1.5;margin-top:0;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+article h2{font-size:23px;margin-top:2.2em;padding-bottom:6px;border-bottom:2px solid var(--line);position:relative}
+article h2::before{content:"";position:absolute;right:0;bottom:-2px;width:70px;height:2px;background:var(--brand)}
+article h3{font-size:18px;margin-top:1.8em;color:var(--brand)}
+article p,article li{font-size:16.5px}
+article img{max-width:100%}
+article table{border-collapse:collapse;width:100%;display:block;overflow:auto;margin:1em 0}
+article th,article td{border:1px solid var(--line);padding:6px 12px;text-align:right}
+article th{background:var(--bg)}
+article a{color:var(--brand)}
+code{font-family:'JetBrains Mono',Consolas,monospace;direction:ltr;unicode-bidi:isolate;background:var(--code);padding:1px 6px;border-radius:6px;font-size:.88em}
+.codeblock{margin:1.2em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code);direction:ltr;text-align:left}
+.cbhead{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);font-family:monospace}
+.cbhead .btn{padding:1px 8px;font-size:12px}
+.codeblock pre{margin:0;padding:12px 14px;overflow:auto;font-size:14px;line-height:1.65}
+.codeblock pre code{background:none;padding:0;font-size:inherit}
+.hljs{background:transparent!important}
+.tabs{margin:1.2em 0;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.tabbar{display:flex;gap:4px;background:var(--bg);padding:6px 6px 0;direction:ltr}
+.tabbar button{font-family:inherit;border:0;background:transparent;padding:6px 16px;border-radius:10px 10px 0 0;cursor:pointer;color:var(--mute);font-weight:700}
+.tabbar button.on{background:var(--panel);color:var(--brand)}
+.tabbar button[data-t=tf].on{color:#e17055}
+.tabs .codeblock{margin:0;border:0;border-radius:0}
+.tabs .pane{display:none}.tabs .pane.on{display:block}
+blockquote{margin:1.2em 0;padding:4px 18px;border-radius:12px;border-right:5px solid var(--mute);background:var(--bg)}
+blockquote.c-tip{background:var(--tip);border-color:var(--tipb)}
+blockquote.c-warn{background:var(--warn);border-color:var(--warnb)}
+blockquote.c-example{background:var(--ex);border-color:var(--exb)}
+blockquote.c-key{background:var(--key);border-color:var(--keyb)}
+blockquote.c-info{background:var(--info);border-color:var(--infob)}
+.ctitle{font-weight:800;display:block;margin-top:6px}
+details{border:1px solid var(--line);border-radius:12px;margin:1em 0;padding:4px 16px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:700;color:var(--brand);padding:6px 0}
+details[open]{background:var(--panel)}
+.agentbox{border:2px dashed var(--brand);border-radius:14px;margin:1.4em 0;background:var(--ex)}
+.agentbox .cbhead{background:transparent;font-family:inherit;font-size:14px;color:var(--brand);font-weight:700;border-bottom:1px dashed var(--brand)}
+.agentbox pre{margin:0;padding:12px 16px;white-space:pre-wrap;direction:rtl;text-align:right;font-family:inherit;font-size:14.5px;line-height:1.9}
+.quiz{border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:1.2em 0;background:var(--bg)}
+.quiz .q{font-weight:800;margin-bottom:6px}
+.quiz label{display:block;padding:6px 12px;border-radius:10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--panel)}
+.quiz label:hover{border-color:var(--brand)}
+.quiz label.ok{background:var(--tip);border-color:var(--tipb)}
+.quiz label.bad{background:var(--key);border-color:var(--keyb)}
+.quiz .exp{margin-top:6px;font-size:14.5px;color:var(--mute);display:none}
+.quiz.done .exp{display:block}
+.chapbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.pager{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+aside#toc{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:22px 12px;font-size:13px}
+#toc a{display:block;color:var(--mute);text-decoration:none;padding:3px 8px;border-right:2px solid var(--line);line-height:1.7}
+#toc a:hover{color:var(--brand);border-color:var(--brand)}
+#toc b{display:block;margin-bottom:6px}
+.home .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.home .card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);text-decoration:none;color:var(--ink);line-height:1.8}
+.home .card:hover{border-color:var(--brand);transform:translateY(-2px);transition:.2s}
+.home .card small{color:var(--mute)}
+#menu{display:none}
+@media(max-width:1150px){.layout{grid-template-columns:290px minmax(0,1fr)}aside#toc{display:none}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside#side{position:fixed;inset:56px 0 0 auto;width:86%;max-width:340px;z-index:15;transform:translateX(100%);transition:.25s;box-shadow:var(--shadow)}
+aside#side.open{transform:none}#menu{display:inline-flex}}
+@media print{header,aside,.chapbar,.pager{display:none}.layout{display:block}article{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="menu">☰ فهرست</button>
+  <h1>🧠 یادگیری عمیق پروژه‌محور — PyTorch × TensorFlow</h1>
+  <button class="btn" id="fs-">A−</button><button class="btn" id="fs+">A+</button>
+  <button class="btn" id="theme">🌙</button>
+</header>
+<div class="layout">
+  <aside id="side">
+    <input id="search" placeholder="جست‌وجو در درس‌ها…" autocomplete="off">
+    <div class="prog"><i id="pbar"></i></div>
+    <div class="proglabel" id="plabel"></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main><article id="content"></article></main>
+  <aside id="toc"></aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script>
+const LESSONS = /*__DATA__*/[];
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const LS = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)) };
+let done = LS.get('dl-done', {});
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- theme / font ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;LS.set('dl-theme',t);$('#theme').textContent=t==='dark'?'☀️':'🌙';
+  $('#hl-light').disabled=t==='dark';$('#hl-dark').disabled=t!=='dark';}
+setTheme(LS.get('dl-theme', matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let fs=LS.get('dl-fs',16);const applyFs=()=>{document.body.style.fontSize=fs+'px';LS.set('dl-fs',fs)};applyFs();
+$('#fs+').onclick=()=>{fs=Math.min(24,fs+1);applyFs()};$('#fs-').onclick=()=>{fs=Math.max(12,fs-1);applyFs()};
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+
+/* ---------- markdown ---------- */
+const mathStore=[];
+function protectMath(md){
+  return md.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((seg,i)=>{
+    if(i%2) return seg;
+    seg=seg.replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{mathStore.push({m,d:true});return 'zzmath'+(mathStore.length-1)+'zz'});
+    return seg.replace(/\$([^\$\n]+?)\$/g,(_,m)=>{mathStore.push({m,d:false});return 'zzmath'+(mathStore.length-1)+'zz'});
+  }).join('');
+}
+function restoreMath(html){
+  return html.replace(/zzmath(\d+)zz/g,(_,i)=>{const {m,d}=mathStore[+i];
+    try{return katex.renderToString(m,{displayMode:d,throwOnError:false})}catch(e){return esc(m)}});
+}
+function hl(code,lang){try{return hljs.highlight(code,{language:lang||'python',ignoreIllegals:true}).value}catch(e){return esc(code)}}
+
+const renderer={
+  code(code,info){
+    const [lang,tag]=(info||'').trim().split(/\s+/);
+    if(lang==='quiz') return quizHtml(code);
+    if(lang==='text' && tag==='agent') return `<div class="agentbox"><div class="cbhead"><span>🤖 پرامپت برای ایجنت (کپی کن و به ایجنت بده)</span><button class="btn copy">کپی</button></div><pre>${esc(code)}</pre></div>`;
+    const label = tag==='pytorch'?'PyTorch':tag==='tf'?'TensorFlow':tag==='exercise'?'✍️ تمرین — کامل کن':(lang||'code');
+    return `<div class="codeblock" data-tag="${tag||''}"><div class="cbhead"><span>${label}</span><button class="btn copy">Copy</button></div><pre><code class="hljs">${hl(code,lang==='text'?'plaintext':lang)}</code></pre></div>`;
+  }
+};
+marked.use({renderer, gfm:true, breaks:false});
+
+function quizHtml(src){
+  const lines=src.trim().split('\n');let q='',opts=[],exp='';
+  lines.forEach(l=>{if(l.startsWith('Q:'))q=l.slice(2).trim();else if(l.startsWith('+ '))opts.push({t:l.slice(2),ok:true});
+    else if(l.startsWith('- '))opts.push({t:l.slice(2),ok:false});else if(l.startsWith('?'))exp=l.slice(1).trim();});
+  const id='q'+Math.random().toString(36).slice(2,8);
+  const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+  return `<div class="quiz"><div class="q">❓ ${inl(q)}</div>${opts.map((o,i)=>`<label data-ok="${o.ok}"><input type="radio" name="${id}" hidden> ${inl(o.t)}</label>`).join('')}<div class="exp">💡 ${inl(exp)}</div></div>`;
+}
+
+function postProcess(root){
+  // callouts
+  const T={TIP:['tip','💡 نکته'],WARN:['warn','⚠️ هشدار'],EXAMPLE:['example','🎯 مثال'],KEY:['key','🔑 مفهوم کلیدی'],INFO:['info','ℹ️ بدانید']};
+  $$('blockquote',root).forEach(b=>{const p=b.querySelector('p');if(!p)return;
+    const m=p.innerHTML.match(/^\s*\[!(\w+)\]\s*(.*?)(<br>|\n|$)/s);
+    if(m&&T[m[1]]){b.classList.add('c-'+T[m[1]][0]);const title=m[2].trim()||'';
+      p.innerHTML=p.innerHTML.replace(/^\s*\[!\w+\]\s*[^\n<]*(<br>|\n)?/,'');
+      const t=document.createElement('span');t.className='ctitle';t.textContent=T[m[1]][1]+(title?' — '+title:'');b.prepend(t);}});
+  // tabs: group adjacent pytorch/tf blocks
+  $$('.codeblock[data-tag=pytorch]',root).forEach(a=>{
+    let n=a.nextElementSibling;if(!n||!n.matches('.codeblock[data-tag=tf]'))return;
+    const w=document.createElement('div');w.className='tabs';
+    w.innerHTML='<div class="tabbar"><button data-t="pytorch" class="on">🔥 PyTorch</button><button data-t="tf">🟧 TensorFlow / Keras</button></div>';
+    a.before(w);const p1=document.createElement('div');p1.className='pane on';p1.dataset.t='pytorch';p1.append(a);
+    const p2=document.createElement('div');p2.className='pane';p2.dataset.t='tf';p2.append(n);w.append(p1,p2);
+  });
+  $$('.tabbar button',root).forEach(b=>b.onclick=()=>{const w=b.closest('.tabs');
+    $$('button',w).forEach(x=>x.classList.toggle('on',x===b));$$('.pane',w).forEach(x=>x.classList.toggle('on',x.dataset.t===b.dataset.t));});
+  // copy
+  $$('.copy',root).forEach(b=>b.onclick=()=>{const pre=b.closest('.codeblock,.agentbox').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(()=>{const o=b.textContent;b.textContent='✓ کپی شد';setTimeout(()=>b.textContent=o,1200)});});
+  // quiz
+  $$('.quiz',root).forEach(q=>$$('label',q).forEach(l=>l.onclick=()=>{if(q.classList.contains('done'))return;
+    q.classList.add('done');$$('label',q).forEach(x=>{if(x.dataset.ok==='true')x.classList.add('ok')});
+    if(l.dataset.ok!=='true')l.classList.add('bad');}));
+}
+
+/* ---------- agent context ---------- */
+function agentPrompt(l){
+  return `تو یک مربی صبور و حرفه‌ای یادگیری عمیق هستی. من مبتدی‌متوسطم (پایتون و ریاضی را خوب بلدم و کمی ML خوانده‌ام).
+درس زیر را برای من توضیح بده: مرحله‌به‌مرحله، با مثال‌های ساده و جدید، و بعد از هر بخش چند سؤال بپرس و جواب‌هایم را نقد کن.
+کدها را همراه من بنویس (هر دو PyTorch و TensorFlow در صورت لزوم)، خطاهایم را رفع‌عیب کن و در پایان یک پروژه‌ی کوچک‌تر برای تمرین پیشنهاد بده.
+پاسخ‌ها فارسی باشد و اصطلاحات فنی انگلیسی بماند.
+
+===== متن درس =====
+${l.md}`;
+}
+
+/* ---------- views ---------- */
+let cur=null;
+function renderNav(filter=''){
+  const f=filter.trim().toLowerCase();
+  $('#nav').innerHTML=LESSONS.map((l,i)=>({l,i})).filter(({l})=>!f||l.title.toLowerCase().includes(f)||l.md.toLowerCase().includes(f))
+    .map(({l,i})=>`<a href="#${l.id}" class="${l.id===cur?'active':''} ${done[l.id]?'done':''}"><span class="dot">${done[l.id]?'✓':''}</span><span>${esc(l.title)}</span></a>`).join('')
+    || '<div class="proglabel">نتیجه‌ای نیست</div>';
+  const n=LESSONS.filter(l=>done[l.id]).length;
+  $('#pbar').style.width=(100*n/LESSONS.length)+'%';$('#plabel').textContent=`پیشرفت: ${n} از ${LESSONS.length} فصل`;
+}
+function home(){
+  cur=null;renderNav($('#search').value);$('#toc').innerHTML='';
+  $('#content').innerHTML=`<div class="home"><h1>یادگیری عمیق پروژه‌محور</h1>
+  <p>یک دوره‌ی کامل، فارسی و عملی برای یادگیری Deep Learning با <b>PyTorch</b> و <b>TensorFlow/Keras</b> — از تنسور و گرادیان تا Transformer، مدل‌های مولد و دیپلوی.
+  هر فصل: درسنامه‌ی عمیق ← مثال‌های ساده ← کد دو‌فریمورکی ← تمرین با پاسخ ← کویز ← پروژه ← <b>پرامپت آماده برای ایجنت هوش مصنوعی</b> (برای توضیح بیشتر و تمرین بیشتر).</p>
+  <blockquote class="c-tip"><span class="ctitle">💡 روش استفاده</span><p>درس را بخوان، کدها را در Google Colab اجرا کن (دکمه‌ی «باز کردن در Colab» بالای هر فصل)، اول خودت تمرین را حل کن و بعد پاسخ را باز کن. هر جا گیر کردی، دکمه‌ی «کپی درس برای ایجنت» را بزن و در چت با یک ایجنت بچسبان.</p></blockquote>
+  <div class="grid">${LESSONS.map((l,i)=>`<a class="card" href="#${l.id}"><b>${esc(l.title)}</b><br><small>${done[l.id]?'✅ تمام شده':'شروع نشده'}</small></a>`).join('')}</div></div>`;
+  document.title='یادگیری عمیق پروژه‌محور';window.scrollTo(0,0);
+}
+function open_(id){
+  const i=LESSONS.findIndex(l=>l.id===id);if(i<0)return home();
+  const l=LESSONS[i];cur=id;mathStore.length=0;
+  let html=restoreMath(marked.parse(protectMath(l.md)));
+  const a=$('#content');a.innerHTML=html;
+  const h1=$('h1',a);
+  const bar=document.createElement('div');bar.className='chapbar';
+  bar.innerHTML=l.notebooks.map(n=>`<a class="btn primary" target="_blank" rel="noopener" href="${n.colab}">🚀 Colab — ${n.flavor==='pytorch'?'PyTorch':'TensorFlow'}</a><a class="btn" download href="${n.file}">⬇ .ipynb</a>`).join('')
+   +`<button class="btn" id="cp-agent">🤖 کپی درس برای ایجنت</button><button class="btn" id="mark">${done[id]?'✅ تمام شد (برداشتن)':'☑️ این فصل را تمام کردم'}</button>`;
+  h1.after(bar);
+  const pg=document.createElement('div');pg.className='pager';
+  pg.innerHTML=(LESSONS[i-1]?`<a class="btn" href="#${LESSONS[i-1].id}">→ ${esc(LESSONS[i-1].title)}</a>`:'<span></span>')+(LESSONS[i+1]?`<a class="btn primary" href="#${LESSONS[i+1].id}">${esc(LESSONS[i+1].title)} ←</a>`:'<span></span>');
+  a.append(pg);
+  postProcess(a);
+  $('#cp-agent').onclick=e=>navigator.clipboard.writeText(agentPrompt(l)).then(()=>{e.target.textContent='✓ کپی شد — در چت ایجنت بچسبان'});
+  $('#mark').onclick=()=>{done[id]=!done[id];LS.set('dl-done',done);open_(id)};
+  $('#toc').innerHTML='<b>در این فصل</b>'+$$('h2',a).map((h,k)=>{h.id='s'+k;return `<a href="#${id}" data-s="s${k}">${esc(h.textContent)}</a>`}).join('');
+  $$('#toc a').forEach(x=>x.onclick=e=>{e.preventDefault();document.getElementById(x.dataset.s).scrollIntoView()});
+  renderNav($('#search').value);document.title=l.title;window.scrollTo(0,0);$('#side').classList.remove('open');
+}
+function route(){const id=location.hash.slice(1);id?open_(id):home();}
+$('#search').oninput=e=>renderNav(e.target.value);
+addEventListener('hashchange',route);
+$('header h1').style.cursor='pointer';$('header h1').onclick=()=>{location.hash='';home()};
+route();
+</script>
+</body>
+</html>

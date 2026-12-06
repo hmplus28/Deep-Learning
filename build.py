@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Build index.html (self-contained course reader), notebooks/*.ipynb and CURRICULUM.md
+from lessons/*.md.
+
+Usage:  python3 build.py
+Code-fence conventions inside lessons:
+  ```python            -> shared code (goes in both notebooks)
+  ```python pytorch    -> PyTorch only      (tabbed in the HTML)
+  ```python tf         -> TensorFlow only   (tabbed in the HTML)
+  ```text agent        -> prompt for an AI tutor/agent (copy button)
+  ```quiz              -> interactive multiple choice question
+"""
+import json, re, pathlib
+
+ROOT = pathlib.Path(__file__).parent
+REPO = "hmplus28/Deep-Learning"
+BRANCH = "main"
+
+fence_re = re.compile(r"^```(\w+)?[ \t]*([\w-]*)[ \t]*\n(.*?)^```[ \t]*$", re.S | re.M)
+
+
+def load_lessons():
+    out = []
+    for p in sorted((ROOT / "lessons").glob("*.md")):
+        text = p.read_text(encoding="utf-8")
+        m = re.match(r"#\s*(.+)", text)
+        title = m.group(1).strip() if m else p.stem
+        out.append({"id": p.stem, "title": title, "md": text})
+    return out
+
+
+def nb_cell(kind, src):
+    lines = src.rstrip("\n").split("\n")
+    src_l = [l + "\n" for l in lines[:-1]] + [lines[-1]]
+    if kind == "code":
+        return {"cell_type": "code", "metadata": {}, "execution_count": None,
+                "outputs": [], "source": src_l}
+    return {"cell_type": "markdown", "metadata": {}, "source": src_l}
+
+
+def make_notebook(lesson, flavor):
+    cells = [nb_cell("md", f"# {lesson['title']}\n\nنسخه‌ی {'PyTorch' if flavor=='pytorch' else 'TensorFlow/Keras'} — "
+                           "کدهای درس را سلول‌به‌سلول اجرا کن. توضیحات کامل در خواننده‌ی HTML است.")]
+    md = lesson["md"]
+    pos = 0
+    for m in fence_re.finditer(md):
+        before = md[pos:m.start()]
+        pos = m.end()
+        heads = [l for l in before.split("\n") if l.startswith("## ") or l.startswith("### ")]
+        if heads:
+            cells.append(nb_cell("md", "\n".join(heads[-2:])))
+        lang, tag, body = m.group(1), m.group(2), m.group(3)
+        if lang != "python":
+            continue
+        if tag in ("pytorch", "tf") and tag != flavor:
+            continue
+        cells.append(nb_cell("code", body))
+    return {"cells": cells, "metadata": {"colab": {"provenance": []},
+            "kernelspec": {"name": "python3", "display_name": "Python 3"},
+            "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+
+
+def main():
+    lessons = load_lessons()
+    for l in lessons:
+        l["notebooks"] = []
+        for flavor in ("pytorch", "tf"):
+            has = any(m.group(1) == "python" and m.group(2) == flavor for m in fence_re.finditer(l["md"]))
+            shared = any(m.group(1) == "python" and m.group(2) in ("", "exercise") for m in fence_re.finditer(l["md"]))
+            if not (has or shared):
+                continue
+            name = f"{l['id']}-{flavor}.ipynb"
+            (ROOT / "notebooks" / name).write_text(
+                json.dumps(make_notebook(l, flavor), ensure_ascii=False, indent=1), encoding="utf-8")
+            l["notebooks"].append({"flavor": flavor, "file": f"notebooks/{name}",
+                "colab": f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/notebooks/{name}"})
+
+    tpl = (ROOT / "template.html").read_text(encoding="utf-8")
+    data = json.dumps(lessons, ensure_ascii=False).replace("</", "<\\/")
+    (ROOT / "index.html").write_text(tpl.replace("/*__DATA__*/[]", data), encoding="utf-8")
+
+    cur = ["# سرفصل‌های دوره‌ی یادگیری عمیق (PyTorch + TensorFlow)\n",
+           "> این فایل به‌صورت خودکار از `lessons/*.md` ساخته می‌شود (`python3 build.py`).\n"]
+    for l in lessons:
+        cur.append(f"\n## {l['title']}\n")
+        for line in l["md"].split("\n"):
+            if line.startswith("## "):
+                cur.append(f"- **{line[3:].strip()}**")
+            elif line.startswith("### "):
+                cur.append(f"  - {line[4:].strip()}")
+    (ROOT / "CURRICULUM.md").write_text("\n".join(cur) + "\n", encoding="utf-8")
+    print(f"built {len(lessons)} lessons")
+
+
+if __name__ == "__main__":
+    main()
