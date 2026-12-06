@@ -1,37 +1,60 @@
+---
+part: بخش اول — هسته‌ی یادگیری عمیق
+summary: حلقه‌ی آموزش استاندارد را یاد می‌گیری و اولین مدل واقعی‌ات را روی تصاویر لباس آموزش می‌دهی؛ هم با PyTorch (حلقه‌ی دستی) و هم با Keras (compile و fit).
+time: ۵ تا ۶ ساعت
+level: مقدماتی تا متوسط
+prereq: فصل ۱ و ۲
+project: طبقه‌بندی لباس‌ها با Fashion-MNIST
+---
 # فصل ۳: آموزش مدل با PyTorch و Keras (حلقه‌ی آموزش حرفه‌ای)
 
-> [!INFO] مشخصات فصل
-> ⏱ ۵ تا ۶ ساعت · پیش‌نیاز: فصل ۱ و ۲ · پروژه: «طبقه‌بندی لباس‌ها با Fashion-MNIST»
+## این فصل چرا مهم است؟
 
-## اهداف
+در فصل ۲ شبکه را با دست ساختی. در پروژه‌های واقعی این کار را فریمورک می‌کند و تو باید ساختار استاندارد یک پروژه را بلد باشی: **داده ← مدل ← loss ← optimizer ← حلقه‌ی آموزش ← ارزیابی**. هر پروژه‌ی یادگیری عمیق، از طبقه‌بندی لباس تا تشخیص تومور، همین اسکلت را دارد.
 
-- ساختار استاندارد یک پروژه‌ی یادگیری عمیق را بشناسیم: داده ← مدل ← loss ← optimizer ← حلقه‌ی آموزش ← ارزیابی.
-- `nn.Module`, `Dataset`, `DataLoader` در PyTorch و `Sequential`, Functional API, `tf.data` در Keras.
-- حلقه‌ی آموزش دستی و `model.fit`؛ ذخیره/بارگذاری مدل.
-- مفاهیم epoch، batch، iteration، mini-batch.
+> [!SUMMARY] بعد از این فصل می‌توانی
+> - Dataset و DataLoader (و `tf.data`) را بسازی؛
+> - مدل را با `nn.Module` یا Keras (Sequential، Functional، Subclassing) تعریف کنی؛
+> - حلقه‌ی آموزش و ارزیابی را بنویسی و با `fit` مقایسه کنی؛
+> - منحنی یادگیری را بخوانی و مدل را ذخیره و بارگذاری کنی؛
+> - مفهوم epoch، batch و iteration را دقیق بدانی.
 
-## ۱. Mini-batch و چرخه‌ی آموزش
+## ۱. چرخه‌ی آموزش
 
-محاسبه‌ی گرادیان روی کل داده (Batch GD) کند و حافظه‌بر است؛ فقط روی یک نمونه (SGD) پرنوسان است. **Mini-batch** تعادل است (معمولاً ۳۲ تا ۵۱۲).
+### چرا mini-batch؟
 
-- **Epoch**: یک گذر کامل روی داده‌ی آموزش.
-- **Batch size**: تعداد نمونه در هر به‌روزرسانی.
-- **Iteration**: یک به‌روزرسانی (یک batch). اگر ۶۰٬۰۰۰ نمونه و batch=۶۴ باشد، هر epoch ≈ ۹۳۸ iteration دارد.
+محاسبه‌ی گرادیان روی کل داده کند و پرحافظه است؛ فقط روی یک نمونه هم پرنوسان است. **Mini-batch** (مثلاً ۱۲۸ نمونه) تعادل خوبی است: سرعت GPU را کامل مصرف می‌کند و گرادیانش به‌اندازه‌ی کافی دقیق است.
 
-حلقه‌ی هر iteration (۵ مرحله‌ی مقدس):
+> [!DEF] اصطلاحات پایه
+> - **Epoch**: یک گذر کامل روی همه‌ی داده‌ی آموزش.
+> - **Batch size**: تعداد نمونه در هر به‌روزرسانی.
+> - **Iteration**: یک به‌روزرسانی وزن‌ها (یک batch).
 
-```text
-1. forward:   pred = model(x)
-2. loss:      L = criterion(pred, y)
-3. zero grad: optimizer.zero_grad()
-4. backward:  L.backward()
-5. update:    optimizer.step()
+خودت امتحان کن: با ۶۰٬۰۰۰ نمونه و batch برابر ۱۲۸ هر epoch چند iteration دارد؟
+
+```widget batch
+```
+
+> [!MED] مثال پزشکی
+> فرض کن ۱۲٬۰۰۰ تصویر MRI داری و حافظه‌ی GPU فقط ۱۶ تصویر را همزمان جا می‌دهد. batch size ۱۶ می‌شود و هر epoch برابر ۷۵۰ iteration. اگر عکس‌ها خیلی بزرگ باشند، batch کوچک‌تر یا تکنیک gradient accumulation لازم می‌شود.
+
+### پنج گام مقدس هر iteration
+
+{{fig:train-cycle|حلقه‌ی آموزش: این پنج گام برای هر batch تکرار می‌شوند.}}
+
+مراحل را یکی‌یکی ببین (پایین‌تر در کد هم همین‌ها را می‌نویسی):
+
+```widget trainloop
 ```
 
 > [!EXAMPLE] تشبیه
-> آموزش مدل مثل تمرین پرتاب بسکتبال است: توپ می‌اندازی (forward)، می‌بینی چقدر خطا داشتی (loss)، می‌فهمی دستت را چطور تغییر دهی (backward)، اصلاح می‌کنی (step). هر batch چند پرتاب پشت‌سرهم است.
+> آموزش مدل مثل تمرین پرتاب بسکتبال است: توپ می‌اندازی (forward)، می‌بینی چقدر خطا داشتی (loss)، می‌فهمی دستت را چطور باید تغییر بدهی (backward) و اصلاح می‌کنی (step). هر batch چند پرتاب پشت‌سرهم است.
 
 ## ۲. داده: Dataset و DataLoader / tf.data
+
+مسیر داده همیشه همین است: مجموعه‌ی داده ← تقسیم به batch و بُر زدن ← مدل.
+
+{{fig:data-pipeline|مسیر یک batch از داده تا به‌روزرسانی وزن‌ها. ابعاد، نمونه‌ی Fashion-MNIST با batch=128 هستند.}}
 
 ```python pytorch
 import torch, torch.nn as nn, torch.nn.functional as F
@@ -67,16 +90,21 @@ print(next(iter(train_ds))[0].shape)
 classes = ["T-shirt","Trouser","Pullover","Dress","Coat","Sandal","Shirt","Sneaker","Bag","Ankle boot"]
 ```
 
-> [!WARN] مراقب باش
-> - `shuffle=True` فقط برای train. برای val/test **هرگز** shuffle نکن (مهم نیست ولی بی‌فایده است).
-> - نرمال‌سازی داده (تقسیم بر ۲۵۵ یا کم‌کردن میانگین) تقریباً همیشه آموزش را سریع‌تر و پایدارتر می‌کند.
+```output
+torch.Size([128, 1, 28, 28]) torch.Size([128]) torch.float32 torch.int64
+```
+
+> [!MISTAKE] اشتباه‌های رایج داده
+> - `shuffle=True` فقط برای train؛ val/test را بُر نزن.
+> - **نرمال‌سازی** (تقسیم بر ۲۵۵ یا کم‌کردن میانگین) تقریباً همیشه آموزش را پایدارتر می‌کند.
 > - برچسب برای CrossEntropy در PyTorch باید `int64` باشد، نه float.
+> - **تقسیم train/val/test را قبل از هر پیش‌پردازشی انجام بده** تا اطلاعات val وارد آموزش نشود (data leakage). در پزشکی: نمونه‌های یک بیمار هرگز نباید هم در train و هم در test باشند.
 
 ## ۳. تعریف مدل
 
 ### PyTorch: `nn.Module`
 
-هر مدل یک کلاس است: لایه‌ها در `__init__` و جریان داده در `forward`.
+هر مدل یک کلاس است: لایه‌ها در `__init__` تعریف می‌شوند و مسیر داده در `forward`.
 
 ```python pytorch
 class MLP(nn.Module):
@@ -129,6 +157,9 @@ class MLP(tf.keras.Model):
 model.summary()
 ```
 
+> [!INFO] کدام روش را انتخاب کنم؟
+> Sequential برای زنجیره‌ی ساده؛ Functional وقتی شاخه، چندورودی یا skip-connection (مثل ResNet) داری؛ Subclassing وقتی کنترل کامل می‌خواهی (شبیه `nn.Module`).
+
 ## ۴. آموزش
 
 ### PyTorch: حلقه‌ی دستی کامل
@@ -160,8 +191,14 @@ for epoch in range(1, 6):
     print(f"epoch {epoch}: train loss {tl:.3f} acc {ta:.3f} | val loss {vl:.3f} acc {va:.3f}")
 ```
 
+```output
+epoch 1: train loss 0.597 acc 0.788 | val loss 0.426 acc 0.845
+epoch 3: train loss 0.368 acc 0.866 | val loss 0.341 acc 0.875
+epoch 5: train loss 0.328 acc 0.879 | val loss 0.325 acc 0.878
+```
+
 > [!KEY] model.train() و model.eval()
-> `Dropout` و `BatchNorm` در آموزش و ارزیابی رفتار متفاوت دارند. فراموشی `model.eval()` هنگام ارزیابی یکی از رایج‌ترین باگ‌های بی‌صدا است (نتایج پرنوسان و غلط).
+> `Dropout` و `BatchNorm` در آموزش و ارزیابی رفتار متفاوت دارند. فراموشی `model.eval()` هنگام ارزیابی یکی از رایج‌ترین باگ‌های بی‌صدا است (نتایج پرنوسان و غلط). در Keras این کار را `fit/evaluate/predict` خودکار می‌کنند.
 
 ### Keras: `compile` + `fit`
 
@@ -175,7 +212,7 @@ hist = model.fit(train_ds, validation_data=val_ds, epochs=5)
 history = hist.history
 ```
 
-### Keras: حلقه‌ی سفارشی با GradientTape (معادل PyTorch)
+### Keras: حلقه‌ی سفارشی (معادل PyTorch)
 
 ```python tf
 loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
@@ -240,11 +277,13 @@ ax[1].plot(tr_a, label="train"); ax[1].plot(va_a, label="val"); ax[1].set_title(
 plt.show()
 ```
 
+{{fig:curves|سه حالت منحنی یادگیری: سالم، بیش‌برازش و کم‌برازش.}}
+
 > [!TIP] چطور منحنی را بخوانیم
 > - هر دو loss پایین می‌آیند و نزدیک‌اند ← سالم.
-> - train پایین، val بالا می‌رود ← overfitting (فصل ۶).
-> - هر دو بالا و ثابت ← underfitting یا lr نامناسب.
-> - loss ناگهان `nan` ← lr بزرگ یا مشکل عددی.
+> - train پایین می‌آید ولی val بالا می‌رود ← **Overfitting** (فصل ۶).
+> - هر دو بالا و ثابت ← Underfitting یا نرخ یادگیری نامناسب.
+> - loss ناگهان `nan` ← نرخ یادگیری بزرگ یا مشکل عددی.
 
 ## ۶. ذخیره و بارگذاری
 
@@ -258,7 +297,16 @@ model.save("fmnist_mlp.keras")                            # معماری + وز�
 m = tf.keras.models.load_model("fmnist_mlp.keras")
 ```
 
-## ۷. تمرین‌ها
+> [!SUMMARY] جمع‌بندی فصل
+> - هر پروژه: داده ← مدل ← loss ← optimizer ← حلقه‌ی آموزش ← ارزیابی.
+> - حلقه‌ی آموزش: forward، loss، zero_grad، backward، step.
+> - `model.train()` / `model.eval()` را فراموش نکن؛ ارزیابی با `torch.no_grad()`.
+> - منحنی‌های train/val رفتار مدل (سالم، overfit، underfit) را نشان می‌دهند.
+> - در Keras، `compile` + `fit` همین چرخه را خودکار می‌کنند.
+
+:::lab
+
+## تمرین‌ها
 
 **تمرین ۱.** تعداد پارامترهای MLP بالا را دستی حساب کن و با خروجی چاپ‌شده مقایسه کن.
 
@@ -267,7 +315,7 @@ m = tf.keras.models.load_model("fmnist_mlp.keras")
 لایه‌ی ۱: $784\times256+256=200{,}960$؛ لایه‌ی ۲: $256\times256+256=65{,}792$؛ خروجی: $256\times10+10=2{,}570$. جمع $=269{,}322$.
 </details>
 
-**تمرین ۲.** `model.eval()` را عمداً در `run_epoch` حذف کن (همیشه train mode). اثر روی val چیست؟
+**تمرین ۲.** `model.eval()` را عمداً در `run_epoch` حذف کن (همیشه train mode). اثرش روی val چیست؟
 
 <details><summary>پاسخ</summary>
 
@@ -304,10 +352,11 @@ for epoch in range(50):
         if wait >= patience: break
 model.load_state_dict(best_state)
 ```
+
 (در Keras: `tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)`)
 </details>
 
-## ۸. کویز
+## کویز
 
 ```quiz
 Q: اگر ۶۰٬۰۰۰ نمونه و batch_size=۱۰۰ داریم، یک epoch چند iteration دارد؟
@@ -333,7 +382,15 @@ Q: در Keras برای مدلی که خروجی لایه‌ی آخرش بدون 
 ? وگرنه loss اشتباه محاسبه می‌شود.
 ```
 
-## ۹. پروژه‌ی فصل
+```quiz
+Q: در یک پروژه‌ی تشخیص پزشکی، چند عکس از یک بیمار هم در train و هم در test آمده‌اند. مشکل چیست؟
++ نشت داده (data leakage): دقت test خوش‌بینانه و غیرواقعی می‌شود
+- هیچ مشکلی نیست
+- فقط سرعت آموزش کم می‌شود
+? مدل ممکن است «چهره‌ی بیمار» را حفظ کند و در test همان را ببیند؛ تقسیم باید بر اساس بیمار باشد نه تصویر.
+```
+
+## پروژه‌ی فصل
 
 **«فروشگاه لباس هوشمند»**: روی Fashion-MNIST به دقت **≥ ۹۰٪** روی test برس (با MLP). الزامات:
 1. هر دو پیاده‌سازی (PyTorch دستی و Keras `fit`)؛
@@ -341,11 +398,11 @@ Q: در Keras برای مدلی که خروجی لایه‌ی آخرش بدون 
 3. ماتریس درهم‌ریختگی (confusion matrix) و تحلیل اینکه کدام دو کلاس بیشتر اشتباه گرفته می‌شوند (حدس: Shirt و T-shirt)؛
 4. ذخیره‌ی بهترین مدل و تابعی که یک تصویر آپلودشده را پیش‌بینی کند.
 
-## ۱۰. پرامپت برای ایجنت
+## پرامپت برای ایجنت
 
 ```text agent
 فصل «آموزش با PyTorch و Keras» را خوانده‌ام. لطفاً:
-۱) از من بخواه حلقه‌ی آموزش PyTorch را از حافظه بنویسی و اشتباهاتم را بگیر؛
+۱) از من بخواه حلقه‌ی آموزش PyTorch را از حافظه بنویسم و اشتباهاتم را بگیر؛
 ۲) ۵ باگ رایج (فراموشی eval، لیبل float، shuffle روی val، device mismatch، softmax دوباره) را در کدهایی نشانم بده تا پیدا کنم؛
 ۳) در پروژه‌ی «فروشگاه لباس هوشمند» نقش code reviewer باش و برای رسیدن به ۹۲٪ پیشنهاد بده؛
 ۴) ۱۰ سؤال از Dataset/DataLoader/tf.data بپرس.

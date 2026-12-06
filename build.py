@@ -19,13 +19,39 @@ BRANCH = "main"
 fence_re = re.compile(r"^```(\w+)?[ \t]*([\w-]*)[ \t]*\n(.*?)^```[ \t]*$", re.S | re.M)
 
 
+FIG_RE = re.compile(r"^\{\{fig:([\w-]+)\|(.*?)\}\}\s*$", re.M)
+
+
+def inline_figs(text):
+    """{{fig:name|caption}} -> <figure> with the SVG from figures/name.svg inlined
+    (so it follows the light/dark theme through CSS variables)."""
+    def rep(m):
+        svg = (ROOT / "figures" / f"{m.group(1)}.svg").read_text(encoding="utf-8")
+        svg = "\n".join(l for l in svg.split("\n") if l.strip())   # no blank lines (markdown HTML block)
+        return f'\n<figure class="fig" tabindex="0">\n{svg}\n<figcaption>{m.group(2)}</figcaption>\n</figure>\n'
+    return FIG_RE.sub(rep, text)
+
+
+def parse_front(text):
+    meta = {}
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if m:
+        for line in m.group(1).split("\n"):
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip()
+        text = text[m.end():]
+    return meta, text
+
+
 def load_lessons():
     out = []
     for p in sorted((ROOT / "lessons").glob("*.md")):
-        text = p.read_text(encoding="utf-8")
+        meta, text = parse_front(p.read_text(encoding="utf-8"))
         m = re.match(r"#\s*(.+)", text)
         title = m.group(1).strip() if m else p.stem
-        out.append({"id": p.stem, "title": title, "md": text})
+        out.append({"id": p.stem, "title": title, "meta": meta, "md": text,
+                    "html_md": inline_figs(text)})
     return out
 
 
@@ -76,7 +102,10 @@ def main():
                 "colab": f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/notebooks/{name}"})
 
     tpl = (ROOT / "template.html").read_text(encoding="utf-8")
-    data = json.dumps(lessons, ensure_ascii=False).replace("</", "<\\/")
+    reader = [{**l, "md": l["html_md"]} for l in lessons]
+    for r in reader:
+        r.pop("html_md")
+    data = json.dumps(reader, ensure_ascii=False).replace("</", "<\\/")
     (ROOT / "index.html").write_text(tpl.replace("/*__DATA__*/[]", data), encoding="utf-8")
 
     cur = ["# سرفصل‌های دوره‌ی یادگیری عمیق (PyTorch + TensorFlow)\n",

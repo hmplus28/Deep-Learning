@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Generates the teaching diagrams in figures/*.svg (theme-aware via CSS variables)."""
+import math, pathlib
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "figures"
+OUT.mkdir(exist_ok=True)
+
+
+def svg(w, h, body):
+    return (f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img">'
+            '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+            '<path d="M0,0 L10,5 L0,10 z" style="fill:var(--mute)"/></marker>'
+            '<marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+            '<path d="M0,0 L10,5 L0,10 z" style="fill:var(--brand)"/></marker>'
+            '<marker id="arp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+            '<path d="M0,0 L10,5 L0,10 z" style="fill:var(--pink)"/></marker></defs>' + body + "</svg>")
+
+
+def box(x, y, w, h, label, fill="var(--soft)", stroke="var(--line)", color=None, size=14, bold=False, rx=12):
+    st = f"fill:{color}" if color else ""
+    fw = "font-weight:700;" if bold else ""
+    lines = label.split("\n")
+    ty = y + h / 2 + 5 - (len(lines) - 1) * 9
+    t = "".join(f'<tspan x="{x+w/2}" dy="{0 if i==0 else 18}">{l}</tspan>' for i, l in enumerate(lines))
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" style="fill:{fill};stroke:{stroke};stroke-width:1.6"/>'
+            f'<text x="{x+w/2}" y="{ty}" text-anchor="middle" style="font-size:{size}px;{fw}{st}">{t}</text>')
+
+
+def text(x, y, s, size=13, anchor="middle", color=None, bold=False):
+    st = f"fill:{color};" if color else ""
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" style="font-size:{size}px;{st}{"font-weight:700;" if bold else ""}">{s}</text>'
+
+
+def arrow(x1, y1, x2, y2, cls="ar", dash=False, color="var(--mute)"):
+    d = "stroke-dasharray:5 4;" if dash else ""
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" style="stroke:{color};stroke-width:2;{d}" marker-end="url(#{cls})"/>'
+
+
+def write(name, s):
+    (OUT / f"{name}.svg").write_text(s, encoding="utf-8")
+
+
+# 1) classic programming vs machine learning ---------------------------------
+b = ""
+b += text(300, 24, "برنامه‌نویسی کلاسیک", 15, bold=True)
+b += box(20, 40, 110, 44, "داده", "var(--info)", "var(--infob)") + box(20, 100, 110, 44, "قانون\n(ما می‌نویسیم)", "var(--warn)", "var(--warnb)")
+b += box(250, 62, 110, 60, "برنامه", "var(--ex)", "var(--exb)", bold=True) + box(480, 70, 100, 44, "جواب", "var(--tip)", "var(--tipb)")
+b += arrow(130, 62, 250, 80) + arrow(130, 122, 250, 105) + arrow(360, 92, 480, 92)
+b += text(300, 190, "یادگیری ماشین", 15, bold=True)
+b += box(20, 206, 110, 44, "داده", "var(--info)", "var(--infob)") + box(20, 266, 110, 44, "جواب‌های درست\n(برچسب)", "var(--tip)", "var(--tipb)")
+b += box(250, 228, 110, 60, "یادگیری", "var(--ex)", "var(--exb)", bold=True) + box(480, 236, 100, 44, "قانون", "var(--warn)", "var(--warnb)")
+b += arrow(130, 228, 250, 246) + arrow(130, 288, 250, 271) + arrow(360, 258, 480, 258)
+b += text(300, 335, "مثال پزشکی: به‌جای نوشتن قانون «اگر سایه در ریه ← ذات‌الریه»، هزاران عکس برچسب‌دار می‌دهیم تا مدل قانون را خودش پیدا کند.", 12.5, color="var(--mute)")
+write("ml-paradigm", svg(600, 350, b))
+
+# 2) representation hierarchy ---------------------------------------------------
+b = ""
+cols = [("ورودی", "پیکسل‌های خام", "var(--soft)"), ("لایه‌ی ۱", "لبه‌ها و خط‌ها", "var(--info)"), ("لایه‌ی ۲", "بافت و شکل‌های ساده", "var(--ex)"),
+        ("لایه‌ی ۳", "اجزا: چشم، گوش، سایه", "var(--tip)"), ("خروجی", "گربه ۹۶٪", "var(--key)")]
+for i, (t, s, f) in enumerate(cols):
+    x = 14 + i * 118
+    b += box(x, 50, 100, 120, "", f, "var(--line)")
+    b += text(x + 50, 36, t, 13, bold=True) + text(x + 50, 196, s, 11.5, color="var(--mute)")
+    for k in range(5 - (i == 4) * 3):
+        yy = 72 + k * 22 + (i == 4) * 30
+        b += f'<circle cx="{x+50}" cy="{yy}" r="7" style="fill:var(--brand);opacity:{0.35+0.12*((k+i)%5)}"/>'
+    if i < 4:
+        b += arrow(x + 102, 110, x + 116, 110)
+b += text(300, 230, "هر لایه از خروجی لایه‌ی قبل، مفهوم‌های انتزاعی‌تری می‌سازد — به این «یادگیری بازنمایی» می‌گویند.", 12.5, color="var(--mute)")
+write("dl-hierarchy", svg(600, 245, b))
+
+# 3) tensor ranks ---------------------------------------------------------------
+b = ""
+
+
+def cell(x, y, n=1, m=1, s=18, fill="var(--brand)", op=.8):
+    r = ""
+    for i in range(n):
+        for j in range(m):
+            r += f'<rect x="{x+j*s}" y="{y+i*s}" width="{s-2}" height="{s-2}" rx="3" style="fill:{fill};opacity:{op - 0.04*((i+j)%4)}"/>'
+    return r
+
+
+b += cell(30, 60) + text(39, 120, "اسکالر", 13, bold=True) + text(39, 138, "shape = ()", 11, color="var(--mute)") + text(39, 156, "دمای بدن", 11, color="var(--mute)")
+b += cell(120, 60, 1, 5, fill="var(--blue)") + text(165, 120, "بردار", 13, bold=True) + text(165, 138, "shape = (5,)", 11, color="var(--mute)") + text(165, 156, "علائم یک بیمار", 11, color="var(--mute)")
+b += cell(250, 42, 4, 5, fill="var(--brand2)") + text(295, 140, "ماتریس", 13, bold=True) + text(295, 158, "shape = (4,5)", 11, color="var(--mute)") + text(295, 176, "جدول ۴ بیمار × ۵ ویژگی", 11, color="var(--mute)")
+for k in range(3):
+    b += cell(410 + k * 14, 50 - k * 10, 4, 4, 16, "var(--accent)", .6)
+b += text(445, 140, "تنسور ۳بعدی", 13, bold=True) + text(445, 158, "shape = (3,4,4)", 11, color="var(--mute)") + text(445, 176, "۳ کانال رنگی یک تصویر", 11, color="var(--mute)")
+b += text(300, 218, "تنسور ۴بعدی در پزشکی: یک دسته (batch) از عکس‌های سی‌تی‌اسکن", 14, bold=True)
+b += box(130, 232, 340, 54, "(N, C, H, W)  =  (32, 1, 256, 256)", "var(--ex)", "var(--exb)", size=16, bold=True)
+b += text(300, 306, "۳۲ تصویر · ۱ کانال خاکستری · ارتفاع ۲۵۶ · عرض ۲۵۶   (در TensorFlow ترتیب: N,H,W,C)", 12, color="var(--mute)")
+write("tensor-ranks", svg(600, 320, b))
+
+# 4) broadcasting ----------------------------------------------------------------
+b = text(300, 22, "Broadcasting: بردار (4,) به هر سطر ماتریس (3,4) اضافه می‌شود", 14, bold=True)
+b += cell(20, 50, 3, 4, 26, "var(--blue)") + text(72, 150, "A  shape (3,4)", 12.5)
+b += text(150, 98, "+", 26, bold=True)
+b += cell(180, 50, 1, 4, 26, "var(--accent)") + text(232, 170, "B  shape (4,)", 12.5)
+for r in range(1, 3):
+    b += cell(180, 50 + r * 26, 1, 4, 26, "var(--accent)", .3)
+b += text(232, 150, "(سطرهای کم‌رنگ = کپی‌های B)", 11.5, color="var(--mute)")
+b += text(345, 98, "=", 26, bold=True) + cell(380, 50, 3, 4, 26, "var(--brand2)") + text(432, 150, "نتیجه  (3,4)", 12.5)
+b += text(300, 188, "قاعده: shape‌ها را از راست هم‌تراز کن؛ هر بُعد باید برابر باشد یا یکی‌شان ۱.", 12.5, color="var(--mute)")
+b += box(60, 200, 480, 38, "A: (3, 4)     B: (4,) ← می‌شود (1, 4)\nهم‌تراز از راست ✓ ← نتیجه (3, 4)", "var(--tip)", "var(--tipb)", size=12.5)
+write("broadcast", svg(600, 255, b))
+
+# 5) computation graph -----------------------------------------------------------
+b = text(300, 20, "گراف محاسباتی L = (w·x + b − y)²", 14, bold=True)
+N = {"w": (50, 40), "x": (50, 110), "u": (170, 75), "b": (170, 150), "p": (290, 110), "y": (290, 30), "e": (400, 70), "L": (500, 100)}
+lab = {"w": "w", "x": "x", "u": "u = w·x", "b": "b", "p": "p = u+b", "y": "y", "e": "e = p−y", "L": "L = e²"}
+for k, (x, y) in N.items():
+    b += box(x, y, 78, 34, lab[k], "var(--panel)", "var(--brand)", size=12.5, bold=True)
+for a, c in [("w", "u"), ("x", "u"), ("u", "p"), ("b", "p"), ("p", "e"), ("y", "e"), ("e", "L")]:
+    xa, ya = N[a]; xc, yc = N[c]
+    b += arrow(xa + 78, ya + 17, xc - 2, yc + 17, "arb", color="var(--brand)")
+b += text(300, 205, "→ مسیر آبی: forward (محاسبه‌ی مقدار)", 12.5, color="var(--brand)", bold=True)
+b += text(300, 226, "← مسیر برگشتی: backward؛ گرادیان از L شروع می‌شود و با قاعده‌ی زنجیره‌ای به w و b می‌رسد", 12.5, color="var(--pink)", bold=True)
+b += arrow(560, 188, 40, 188, "arp", dash=True, color="var(--pink)")
+write("comp-graph", svg(600, 240, b))
+
+# 6) artificial neuron ------------------------------------------------------------
+b = ""
+ys = [40, 100, 160]
+for i, y in enumerate(ys):
+    b += f'<circle cx="60" cy="{y}" r="20" style="fill:var(--info);stroke:var(--infob);stroke-width:1.6"/>' + text(60, y + 5, f"x{i+1}", 14, bold=True)
+    b += f'<line x1="80" y1="{y}" x2="250" y2="100" style="stroke:var(--mute);stroke-width:1.6"/>'
+    t_ = 0.42
+    b += text(80 + 170 * t_, y + (100 - y) * t_ - 7, f"w{i+1}", 13, color="var(--accent)", bold=True)
+b += f'<circle cx="270" cy="100" r="34" style="fill:var(--ex);stroke:var(--exb);stroke-width:2"/>' + text(270, 96, "Σ", 24, bold=True) + text(270, 116, "جمع وزنی", 10.5, color="var(--mute)")
+b += text(270, 160, "+ b (بایاس)", 13, color="var(--pink)", bold=True)
+b += arrow(306, 100, 360, 100)
+b += box(360, 70, 90, 60, "f(z)\nفعال‌سازی", "var(--tip)", "var(--tipb)", bold=True)
+b += arrow(450, 100, 520, 100) + text(555, 105, "خروجی a", 14, bold=True)
+b += text(300, 205, "a = f( w₁x₁ + w₂x₂ + w₃x₃ + b )", 15, bold=True)
+write("neuron", svg(600, 220, b))
+
+# 7) MLP ---------------------------------------------------------------------------
+layers = [3, 5, 5, 2]
+names = ["ورودی", "لایه‌ی مخفی ۱", "لایه‌ی مخفی ۲", "خروجی"]
+xs = [70, 230, 390, 530]
+b = ""
+pos = []
+for li, n in enumerate(layers):
+    pos.append([(xs[li], 40 + (200 - (n - 1) * 40) / 2 + k * 40 - 10) for k in range(n)])
+for li in range(len(layers) - 1):
+    for (x1, y1) in pos[li]:
+        for (x2, y2) in pos[li + 1]:
+            b += f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" style="stroke:var(--line);stroke-width:1.2"/>'
+cols = ["var(--blue)", "var(--brand)", "var(--brand)", "var(--brand2)"]
+for li, pts in enumerate(pos):
+    for (x, y) in pts:
+        b += f'<circle cx="{x}" cy="{y}" r="14" style="fill:{cols[li]};opacity:.9"/>'
+    b += text(xs[li], 255, names[li], 12.5, bold=True) + text(xs[li], 272, f"{layers[li]} نورون", 11, color="var(--mute)")
+b += text(300, 18, "هر نورون به همه‌ی نورون‌های لایه‌ی بعد وصل است (لایه‌ی Dense / Linear)", 12.5, color="var(--mute)")
+write("mlp", svg(600, 285, b))
+
+# 8) activation functions (computed) ----------------------------------------------
+def plot(fn, x0, y0, w, h, xr, yr, color, title):
+    d = ""
+    for i in range(101):
+        xv = xr[0] + (xr[1] - xr[0]) * i / 100
+        yv = fn(xv)
+        yv = max(yr[0], min(yr[1], yv))
+        px = x0 + w * i / 100
+        py = y0 + h - h * (yv - yr[0]) / (yr[1] - yr[0])
+        d += ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}"
+    zx = x0 + w * (0 - xr[0]) / (xr[1] - xr[0])
+    zy = y0 + h - h * (0 - yr[0]) / (yr[1] - yr[0])
+    return (f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="8" style="fill:var(--panel);stroke:var(--line)"/>'
+            f'<line x1="{x0}" y1="{zy}" x2="{x0+w}" y2="{zy}" style="stroke:var(--line)"/><line x1="{zx}" y1="{y0}" x2="{zx}" y2="{y0+h}" style="stroke:var(--line)"/>'
+            f'<path d="{d}" style="fill:none;stroke:{color};stroke-width:3"/>' + text(x0 + w / 2, y0 - 8, title, 13, bold=True))
+
+
+b = plot(lambda z: max(0, z), 15, 30, 130, 110, (-4, 4), (-1.2, 4), "var(--brand)", "ReLU")
+b += plot(lambda z: 1 / (1 + math.exp(-z)), 160, 30, 130, 110, (-6, 6), (-.2, 1.2), "var(--accent)", "Sigmoid")
+b += plot(math.tanh, 305, 30, 130, 110, (-4, 4), (-1.3, 1.3), "var(--brand2)", "tanh")
+b += plot(lambda z: z * 0.5 * (1 + math.erf(z / math.sqrt(2))), 450, 30, 130, 110, (-4, 4), (-1.2, 4), "var(--pink)", "GELU")
+for x, s in [(80, "max(0,z) — پیش‌فرض"), (225, "خروجی بین ۰ و ۱"), (370, "خروجی بین −۱ و ۱"), (515, "نرم‌شده‌ی ReLU")]:
+    b += text(x, 160, s, 11.5, color="var(--mute)")
+write("activations", svg(600, 175, b))
+
+# 9) training cycle -------------------------------------------------------------------
+b = ""
+cx, cy, r = 300, 135, 95
+steps = [("۱ Forward", "pred = model(x)", "var(--info)", "var(--infob)"), ("۲ Loss", "loss = L(pred, y)", "var(--warn)", "var(--warnb)"),
+         ("۳ zero_grad", "پاک کردن گرادیان قبلی", "var(--soft)", "var(--mute)"), ("۴ Backward", "loss.backward()", "var(--key)", "var(--keyb)"), ("۵ Update", "optimizer.step()", "var(--tip)", "var(--tipb)")]
+for i, (t, s, f, st) in enumerate(steps):
+    a = -math.pi / 2 + i * 2 * math.pi / 5
+    x, y = cx + 215 * math.cos(a) * 1.0, cy + r * math.sin(a)
+    b += box(x - 72, y - 24, 144, 48, f"{t}\n{s}", f, st, size=12, bold=False)
+    a2 = -math.pi / 2 + (i + 1) * 2 * math.pi / 5
+    x2, y2 = cx + 215 * math.cos(a2), cy + r * math.sin(a2)
+    b += arrow(x + (x2 - x) * .38, y + (y2 - y) * .38 + (8 if y2 > y else -8), x + (x2 - x) * .62, y + (y2 - y) * .62 + (8 if y2 > y else -8), "arb", color="var(--brand)")
+b += text(cx, cy + 2, "هر batch", 15, bold=True) + text(cx, cy + 22, "یک دور", 12, color="var(--mute)")
+write("train-cycle", svg(600, 270, b))
+
+# 10) data pipeline ----------------------------------------------------------------------
+b = ""
+items = [("Dataset\n(همه‌ی داده)", "var(--info)", "var(--infob)"), ("DataLoader\nshuffle + batch", "var(--ex)", "var(--exb)"), ("Model\n(لایه‌ها)", "var(--tip)", "var(--tipb)"),
+         ("Loss\n(خطا)", "var(--warn)", "var(--warnb)"), ("Optimizer\n(به‌روزرسانی)", "var(--key)", "var(--keyb)")]
+for i, (t, f, s) in enumerate(items):
+    x = 10 + i * 118
+    b += box(x, 40, 102, 62, t, f, s, size=12.5, bold=True)
+    if i < 4:
+        b += arrow(x + 104, 71, x + 117, 71)
+b += text(60, 128, "۶۰٬۰۰۰ تصویر", 11.5, color="var(--mute)") + text(178, 128, "(128,1,28,28)", 11.5, color="var(--mute)") + text(296, 128, "logits (128,10)", 11.5, color="var(--mute)")
+b += text(414, 128, "یک عدد", 11.5, color="var(--mute)") + text(532, 128, "وزن‌ها تغییر می‌کنند", 11.5, color="var(--mute)")
+b += f'<path d="M532,36 C532,6 60,6 60,36" style="fill:none;stroke:var(--brand);stroke-width:2;stroke-dasharray:5 4" marker-end="url(#arb)"/>' + text(300, 20, "تکرار برای batch بعدی", 11.5, color="var(--brand)", bold=True)
+b += text(300, 160, "یک epoch = وقتی همه‌ی batch‌ها یک بار از این مسیر گذشته باشند", 12.5, color="var(--mute)")
+write("data-pipeline", svg(600, 175, b))
+
+# 11) learning curves (computed) ---------------------------------------------------------------
+def curve(f, x0, y0, w, h, color, dash=False):
+    d = ""
+    for i in range(41):
+        t = i / 40
+        v = f(t)
+        d += ("M" if i == 0 else "L") + f"{x0 + w*t:.1f},{y0 + h - h*v:.1f}"
+    return f'<path d="{d}" style="fill:none;stroke:{color};stroke-width:3;{"stroke-dasharray:6 4;" if dash else ""}"/>'
+
+
+panels = [("سالم ✓", lambda t: .85 * math.exp(-3.2 * t) + .12, lambda t: .88 * math.exp(-3 * t) + .16),
+          ("Overfitting", lambda t: .85 * math.exp(-4 * t) + .02, lambda t: .75 * math.exp(-3 * t) + .15 + .55 * max(0, t - .35) ** 1.3),
+          ("Underfitting", lambda t: .9 - .1 * t - .15 * math.exp(-8 * t) * 0, lambda t: .92 - .1 * t)]
+b = ""
+for i, (t, ft, fv) in enumerate(panels):
+    x0 = 20 + i * 195
+    b += f'<rect x="{x0}" y="30" width="170" height="120" rx="10" style="fill:var(--panel);stroke:var(--line)"/>'
+    b += curve(ft, x0 + 8, 38, 154, 104, "var(--blue)") + curve(fv, x0 + 8, 38, 154, 104, "var(--accent)", True)
+    b += text(x0 + 85, 22, t, 13.5, bold=True) + text(x0 + 85, 168, "epoch ←", 11, color="var(--mute)")
+b += text(100, 190, "─ آبی: loss آموزش", 12, color="var(--blue)", bold=True) + text(300, 190, "- - نارنجی: loss اعتبارسنجی (val)", 12, color="var(--accent)", bold=True)
+b += text(300, 212, "فاصله‌ی زیاد بین دو منحنی = بیش‌برازش؛ هر دو بالا = کم‌برازش", 12, color="var(--mute)")
+write("curves", svg(600, 225, b))
+print("figures:", sorted(p.name for p in OUT.glob("*.svg")))
