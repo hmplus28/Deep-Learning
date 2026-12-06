@@ -6,3 +6,7 @@
 - نوت‌بوک‌های Colab: پوشه‌ی `notebooks/`
 - سرفصل‌ها: `CURRICULUM.md`
 - بازسازی بعد از ویرایش درس‌ها: `python3 build.py`
+
+## انتشار آنلاین
+با هر پوش روی `main`، GitHub Actions سایت را روی GitHub Pages منتشر می‌کند (`.github/workflows/pages.yml`).
+آدرس: https://hmplus28.github.io/Deep-Learning/
