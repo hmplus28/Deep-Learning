@@ -102,7 +102,7 @@ aside#side.open{transform:none}#menu{display:inline-flex}}
 <header>
   <button class="btn" id="menu">☰ فهرست</button>
   <h1>🧠 یادگیری عمیق پروژه‌محور — PyTorch × TensorFlow</h1>
-  <button class="btn" id="fs-">A−</button><button class="btn" id="fs+">A+</button>
+  <button class="btn" id="fsDown">A−</button><button class="btn" id="fsUp">A+</button>
   <button class="btn" id="theme">🌙</button>
 </header>
 <div class="layout">
@@ -132,7 +132,7 @@ function setTheme(t){document.documentElement.dataset.theme=t;LS.set('dl-theme',
 setTheme(LS.get('dl-theme', matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 let fs=LS.get('dl-fs',16);const applyFs=()=>{document.body.style.fontSize=fs+'px';LS.set('dl-fs',fs)};applyFs();
-$('#fs+').onclick=()=>{fs=Math.min(24,fs+1);applyFs()};$('#fs-').onclick=()=>{fs=Math.max(12,fs-1);applyFs()};
+$("#fsUp").onclick=()=>{fs=Math.min(24,fs+1);applyFs()};$("#fsDown").onclick=()=>{fs=Math.max(12,fs-1);applyFs()};
 $('#menu').onclick=()=>$('#side').classList.toggle('open');
 
 /* ---------- markdown ---------- */
