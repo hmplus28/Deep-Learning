@@ -30,6 +30,8 @@ jobs:
           cp index.html CURRICULUM.md _site/
           cp -r notebooks _site/notebooks
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
