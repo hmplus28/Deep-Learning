@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html CURRICULUM.md IMAGES.md _site/
-          cp -r images _site/images
+          mkdir -p _site/assets && cp -r assets/images _site/assets/images
           cp -r notebooks _site/notebooks
       - uses: actions/configure-pages@v5
         with:

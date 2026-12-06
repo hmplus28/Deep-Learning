@@ -33,7 +33,7 @@ def inline_figs(text):
 
 
 IMG_RE = re.compile(r"^\{\{img:([\w.-]+)\|(.*?)\|(\w+)\}\}\s*$", re.M)
-CREDITS = json.loads((ROOT / "images" / "credits.json").read_text(encoding="utf-8"))
+CREDITS = json.loads((ROOT / "assets" / "images" / "credits.json").read_text(encoding="utf-8"))
 USED_IMAGES = {}
 
 
@@ -44,7 +44,7 @@ def inline_imgs(text):
         c = CREDITS[key]
         USED_IMAGES[f] = key
         src = c["repo_path"] + f
-        return (f'\n<figure class="fig ext" tabindex="0">\n<img src="images/{f}" alt="{cap}" loading="lazy">\n'
+        return (f'\n<figure class="fig ext" tabindex="0">\n<img src="assets/images/{f}" alt="{cap}" loading="lazy">\n'
                 f'<figcaption>{cap}<br><small class="credit">منبع: <a href="{src}" target="_blank" rel="noopener">{c["work"]}</a> — '
                 f'{c["author"]} · مجوز <a href="{c["license_url"]}" target="_blank" rel="noopener">{c["license"]}</a></small></figcaption>\n</figure>\n')
     return IMG_RE.sub(rep, text)
@@ -139,7 +139,7 @@ def main():
     lines = ["# منابع و مجوز تصاویر\n", "تصاویر خارجی زیر بدون تغییر و با ذکر منبع در درس‌ها استفاده شده‌اند؛ شکل‌های پوشه‌ی `figures/` اختصاصی این دوره‌اند.\n"]
     for f, k in sorted(USED_IMAGES.items()):
         c = CREDITS[k]
-        lines.append(f"- `images/{f}` — [{c['work']}]({c['repo_path']}{f}) — {c['author']} — [{c['license']}]({c['license_url']})")
+        lines.append(f"- `assets/images/{f}` — [{c['work']}]({c['repo_path']}{f}) — {c['author']} — [{c['license']}]({c['license_url']})")
     (ROOT / "IMAGES.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"built {len(lessons)} lessons")
 

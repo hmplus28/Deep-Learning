@@ -73,6 +73,11 @@ article{max-width:880px;margin:0 auto}
 .body th,.body td{border-bottom:1px solid var(--line);padding:8px 14px;text-align:right}
 .body th{background:var(--soft);font-size:14px}
 .body tr:last-child td{border-bottom:0}
+/* ensure nothing can push the page wider than the viewport */
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+.katex{max-width:100%}
+.body{overflow-wrap:anywhere;overflow-x:clip}
+.body pre,.body .codeblock{max-width:100%}
 code{font-family:'JetBrains Mono',Consolas,monospace;direction:ltr;unicode-bidi:isolate;background:var(--code);padding:1px 6px;border-radius:6px;font-size:.88em;border:1px solid var(--line)}
 /* code */
 .codeblock{margin:1.2em 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--code);direction:ltr;text-align:left}
@@ -338,7 +343,7 @@ neuron(el){
     <div class="out" id="o"></div>`);
   bindRanges(el,()=>{const x=[1,2,3].map(i=>g(el,'x'+i)),w=[1,2,3].map(i=>g(el,'w'+i)),b=g(el,'b');
     const z=x.reduce((s,v,i)=>s+v*w[i],0)+b,a=ACT[$('#act',el).value](z);
-    $('#o',el).innerHTML=`z = (${x[0]}×${w[0]}) + (${x[1]}×${w[1]}) + (${x[2]}×${w[2]}) + ${b} = <b>${z.toFixed(2)}</b><br>خروجی نورون a = f(z) = <b>${a.toFixed(3)}</b>
+    $('#o',el).innerHTML=`z = (${x[0]}×${w[0]}) + (${x[1]}×${w[1]}) + (${x[2]}×${w[2]}) + (${b}) = <b>${z.toFixed(2)}</b><br>خروجی نورون a = f(z) = <b>${a.toFixed(3)}</b>
      <div style="height:12px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,Math.min(1,a))*100}%;background:linear-gradient(90deg,var(--brand2),var(--accent))"></i></div>
      <small style="color:var(--mute)">امتحان کن: وزن ورزش را از منفی به مثبت ببر و ببین خروجی چطور تغییر می‌کند. (این فقط یک مدل آموزشی است و تشخیص پزشکی نیست.)</small>`});
 },

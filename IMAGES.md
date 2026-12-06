@@ -2,5 +2,6 @@
 
 تصاویر خارجی زیر بدون تغییر و با ذکر منبع در درس‌ها استفاده شده‌اند؛ شکل‌های پوشه‌ی `figures/` اختصاصی این دوره‌اند.
 
-- `images/neuron.svg` — [Dive into Deep Learning (d2l.ai)](https://github.com/d2l-ai/d2l-en/blob/master/img/neuron.svg) — Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- `images/softmaxreg.svg` — [Dive into Deep Learning (d2l.ai)](https://github.com/d2l-ai/d2l-en/blob/master/img/softmaxreg.svg) — Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- `assets/images/neuron.svg` — [Dive into Deep Learning (d2l.ai)](https://github.com/d2l-ai/d2l-en/blob/master/img/neuron.svg) — Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- `assets/images/singleneuron.svg` — [Dive into Deep Learning (d2l.ai)](https://github.com/d2l-ai/d2l-en/blob/master/img/singleneuron.svg) — Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- `assets/images/softmaxreg.svg` — [Dive into Deep Learning (d2l.ai)](https://github.com/d2l-ai/d2l-en/blob/master/img/softmaxreg.svg) — Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
