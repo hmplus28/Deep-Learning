@@ -32,6 +32,24 @@ def inline_figs(text):
     return FIG_RE.sub(rep, text)
 
 
+IMG_RE = re.compile(r"^\{\{img:([\w.-]+)\|(.*?)\|(\w+)\}\}\s*$", re.M)
+CREDITS = json.loads((ROOT / "images" / "credits.json").read_text(encoding="utf-8"))
+USED_IMAGES = {}
+
+
+def inline_imgs(text):
+    """{{img:file.svg|caption|creditkey}} -> responsive <figure> with attribution (source + licence)."""
+    def rep(m):
+        f, cap, key = m.groups()
+        c = CREDITS[key]
+        USED_IMAGES[f] = key
+        src = c["repo_path"] + f
+        return (f'\n<figure class="fig ext" tabindex="0">\n<img src="images/{f}" alt="{cap}" loading="lazy">\n'
+                f'<figcaption>{cap}<br><small class="credit">منبع: <a href="{src}" target="_blank" rel="noopener">{c["work"]}</a> — '
+                f'{c["author"]} · مجوز <a href="{c["license_url"]}" target="_blank" rel="noopener">{c["license"]}</a></small></figcaption>\n</figure>\n')
+    return IMG_RE.sub(rep, text)
+
+
 def parse_front(text):
     meta = {}
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
@@ -51,7 +69,7 @@ def load_lessons():
         m = re.match(r"#\s*(.+)", text)
         title = m.group(1).strip() if m else p.stem
         out.append({"id": p.stem, "title": title, "meta": meta, "md": text,
-                    "html_md": inline_figs(text)})
+                    "html_md": inline_imgs(inline_figs(text))})
     return out
 
 
@@ -118,6 +136,11 @@ def main():
             elif line.startswith("### "):
                 cur.append(f"  - {line[4:].strip()}")
     (ROOT / "CURRICULUM.md").write_text("\n".join(cur) + "\n", encoding="utf-8")
+    lines = ["# منابع و مجوز تصاویر\n", "تصاویر خارجی زیر بدون تغییر و با ذکر منبع در درس‌ها استفاده شده‌اند؛ شکل‌های پوشه‌ی `figures/` اختصاصی این دوره‌اند.\n"]
+    for f, k in sorted(USED_IMAGES.items()):
+        c = CREDITS[k]
+        lines.append(f"- `images/{f}` — [{c['work']}]({c['repo_path']}{f}) — {c['author']} — [{c['license']}]({c['license_url']})")
+    (ROOT / "IMAGES.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"built {len(lessons)} lessons")
 
 

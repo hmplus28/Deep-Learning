@@ -26,9 +26,22 @@ def box(x, y, w, h, label, fill="var(--soft)", stroke="var(--line)", color=None,
             f'<text x="{x+w/2}" y="{ty}" text-anchor="middle" style="font-size:{size}px;{fw}{st}">{t}</text>')
 
 
-def text(x, y, s, size=13, anchor="middle", color=None, bold=False):
+def wrap(s, maxc):
+    words, lines, cur = s.split(" "), [], ""
+    for w_ in words:
+        if len(cur) + len(w_) + 1 > maxc and cur:
+            lines.append(cur); cur = w_
+        else:
+            cur = (cur + " " + w_).strip()
+    return lines + [cur]
+
+
+def text(x, y, s, size=13, anchor="middle", color=None, bold=False, width=560):
     st = f"fill:{color};" if color else ""
-    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" style="font-size:{size}px;{st}{"font-weight:700;" if bold else ""}">{s}</text>'
+    maxc = int(width / (size * 0.62))
+    lines = wrap(s, maxc) if len(s) > maxc else [s]
+    t = "".join(f'<tspan x="{x}" dy="{0 if i==0 else round(size*1.5)}">{l}</tspan>' for i, l in enumerate(lines))
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" style="font-size:{size}px;{st}{"font-weight:700;" if bold else ""}">{t}</text>'
 
 
 def arrow(x1, y1, x2, y2, cls="ar", dash=False, color="var(--mute)"):
@@ -233,3 +246,26 @@ b += text(100, 190, "─ آبی: loss آموزش", 12, color="var(--blue)", bold
 b += text(300, 212, "فاصله‌ی زیاد بین دو منحنی = بیش‌برازش؛ هر دو بالا = کم‌برازش", 12, color="var(--mute)")
 write("curves", svg(600, 225, b))
 print("figures:", sorted(p.name for p in OUT.glob("*.svg")))
+
+
+# 12) learning-rate schedules (computed) ---------------------------------------------------
+def lr_fig():
+    W, H, x0, y0, w, h = 600, 200, 40, 20, 520, 130
+    steps = 100
+    scheds = [("ثابت", lambda t: 1.0, "var(--mute)"),
+              ("Step decay", lambda t: 0.5 ** int(t * 4), "var(--accent)"),
+              ("Cosine", lambda t: 0.5 * (1 + math.cos(math.pi * t)), "var(--brand)"),
+              ("Warmup + Cosine", lambda t: (t / 0.1) if t < 0.1 else 0.5 * (1 + math.cos(math.pi * (t - 0.1) / 0.9)), "var(--brand2)")]
+    b = f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="8" style="fill:var(--panel);stroke:var(--line)"/>'
+    for i, (name, fn, col) in enumerate(scheds):
+        d = ""
+        for k in range(steps + 1):
+            t = k / steps
+            d += ("M" if k == 0 else "L") + f"{x0 + w*t:.1f},{y0 + h - h*0.92*fn(t) - 4:.1f}"
+        b += f'<path d="{d}" style="fill:none;stroke:{col};stroke-width:3"/>'
+        b += text(x0 + 70 + i * 135, 172, "─ " + name, 12.5, color=col, bold=True)
+    b += text(x0 + w / 2, 196, "گام آموزش (iteration) ←", 12, color="var(--mute)") + text(22, 85, "lr", 12, color="var(--mute)")
+    write("lr-schedules", svg(W, H, b))
+
+
+lr_fig()

@@ -1,0 +1,10 @@
+{
+  "d2l": {
+    "author": "Aston Zhang, Zachary C. Lipton, Mu Li, Alex J. Smola",
+    "work": "Dive into Deep Learning (d2l.ai)",
+    "work_url": "https://d2l.ai",
+    "repo_path": "https://github.com/d2l-ai/d2l-en/blob/master/img/",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

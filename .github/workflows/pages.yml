@@ -27,7 +27,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html CURRICULUM.md _site/
+          cp index.html CURRICULUM.md IMAGES.md _site/
+          cp -r images _site/images
           cp -r notebooks _site/notebooks
       - uses: actions/configure-pages@v5
         with:

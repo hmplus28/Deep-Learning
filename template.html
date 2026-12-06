@@ -124,6 +124,10 @@ details[open]{background:var(--panel)}
 /* figures & widgets */
 .fig{margin:1.6em 0;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:14px 14px 4px;cursor:zoom-in;overflow:hidden}
 .fig svg{width:100%;height:auto;display:block;direction:ltr}
+.fig.ext{background:#fff;color:#1c2333;overflow-x:auto}
+.fig img{width:100%;max-width:640px;height:auto;object-fit:contain;display:block;margin:0 auto}
+.fig.ext figcaption{color:#4a5368}
+.credit{font-size:11.5px;opacity:.85}.credit a{color:#3b55d9}
 .fig figcaption{text-align:center;color:var(--mute);font-size:13.5px;padding:8px 6px 10px;line-height:1.8}
 .fig svg text{font-family:Vazirmatn,Tahoma,sans-serif;fill:var(--ink)}
 .fig svg .mute{fill:var(--mute)}
@@ -131,7 +135,8 @@ svg text{unicode-bidi:plaintext}
 #lightbox{position:fixed;inset:0;background:rgba(10,12,25,.82);z-index:100;display:none;place-items:center;padding:20px;cursor:zoom-out}
 #lightbox.on{display:grid}
 #lightbox .inner{background:var(--panel);border-radius:18px;max-width:1100px;width:100%;max-height:92vh;overflow:auto;padding:18px}
-#lightbox svg{width:100%;height:auto}
+#lightbox svg,#lightbox img{width:100%;height:auto;max-width:100%}
+#lightbox .fig{background:#fff;cursor:zoom-out;margin:0}
 #lightbox svg text{font-family:Vazirmatn,Tahoma,sans-serif;fill:var(--ink)}
 .widget{border:1px solid var(--line);border-radius:18px;margin:1.6em 0;background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
 .widget .wh{background:linear-gradient(90deg,var(--ex),var(--soft));padding:8px 18px;font-weight:800;color:var(--brand);font-size:14.5px;display:flex;gap:8px;align-items:center}
@@ -447,6 +452,91 @@ trainloop(el){
   let k=0;const draw=()=>{$('#plot',el).innerHTML=SV(640,70,S.map((s,i)=>`<rect x="${10+i*125}" y="10" width="116" height="42" rx="12" style="fill:${i===k?'var(--brand)':'var(--soft)'};stroke:var(--line)"/><text x="${68+i*125}" y="36" text-anchor="middle" style="fill:${i===k?'#fff':'var(--ink)'};font-weight:700">${s[0]}</text>`).join(''));
     $('#o',el).innerHTML=`<code>${S[k][1]}</code><br>${S[k][2]}`};
   $('#n',el).onclick=()=>{k=(k+1)%5;draw()};$('#p',el).onclick=()=>{k=(k+4)%5;draw()};draw();
+},
+optimizers(el){
+  shell(el,'مسابقه‌ی بهینه‌سازها در یک دره‌ی باریک (SGD ، Momentum ، Adam)',
+   `<p style="margin:0 0 6px;font-size:14px">سطح loss مثل یک دره‌ی کشیده است: در جهت عمودی خیلی تند و در جهت افقی خیلی ملایم. هر سه از یک نقطه شروع می‌کنند و ۴۰ قدم برمی‌دارند.</p>
+    ${slider('lr','نرخ یادگیری SGD / Momentum',0.02,0.55,0.01,0.3)}${slider('beta','β (ضریب Momentum)',0,0.95,0.05,0.8)}${slider('alr','نرخ یادگیری Adam',0.05,1.2,0.05,0.5)}
+    <div id="plot"></div><div class="out" id="o"></div>`);
+  const f=(x,y)=>0.1*x*x+2*y*y,gr=(x,y)=>[0.2*x,4*y];
+  bindRanges(el,()=>{const lr=g(el,'lr'),be=g(el,'beta'),alr=g(el,'alr'),N=40,s0=[-4.5,1.2];
+    const run=kind=>{let [x,y]=s0,vx=0,vy=0,mx=0,my=0,sx=0,sy=0;const P=[[x,y]];
+      for(let t=1;t<=N;t++){const [gx,gy]=gr(x,y);
+        if(kind==='sgd'){x-=lr*gx;y-=lr*gy}
+        else if(kind==='mom'){vx=be*vx+gx;vy=be*vy+gy;x-=lr*vx;y-=lr*vy}
+        else{mx=0.9*mx+0.1*gx;my=0.9*my+0.1*gy;sx=0.999*sx+0.001*gx*gx;sy=0.999*sy+0.001*gy*gy;
+          x-=alr*(mx/(1-0.9**t))/(Math.sqrt(sx/(1-0.999**t))+1e-8);y-=alr*(my/(1-0.9**t))/(Math.sqrt(sy/(1-0.999**t))+1e-8)}
+        P.push([x,y])}return P};
+    const runs={sgd:run('sgd'),mom:run('mom'),adam:run('adam')},col={sgd:'#e5484d',mom:'#2f80ed',adam:'#0fb38a'};
+    const X=v=>300+v*54,Y=v=>120-v*52;let s='';
+    [0.5,1.5,3,5,8].forEach(c=>{s+=`<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${54*Math.sqrt(c/0.1)}" ry="${52*Math.sqrt(c/2)}" style="fill:none;stroke:var(--line);stroke-width:1.2"/>`});
+    s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="5" style="fill:var(--ink)"/><text x="${X(0)+8}" y="${Y(0)-8}">کمینه</text>`;
+    Object.entries(runs).forEach(([k,P])=>{const clip=P.map(([x,y])=>[Math.max(-5.4,Math.min(5.4,x)),Math.max(-2.2,Math.min(2.2,y))]);
+      s+=`<polyline points="${clip.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}" style="fill:none;stroke:${col[k]};stroke-width:2;opacity:.9"/><circle cx="${X(clip[clip.length-1][0])}" cy="${Y(clip[clip.length-1][1])}" r="5" style="fill:${col[k]}"/>`});
+    s+=`<text x="10" y="18" style="fill:#e5484d;font-weight:700">● SGD</text><text x="80" y="18" style="fill:#2f80ed;font-weight:700">● Momentum</text><text x="190" y="18" style="fill:#0fb38a;font-weight:700">● Adam</text>`;
+    $('#plot',el).innerHTML=SV(600,240,s);
+    const L=k=>{const [x,y]=runs[k][N];const v=f(x,y);return isFinite(v)&&v<1e4?v.toFixed(4):'<span class="bad">واگرا</span>'};
+    $('#o',el).innerHTML=`loss بعد از ${N} قدم — SGD: <b>${L('sgd')}</b> · Momentum: <b>${L('mom')}</b> · Adam: <b>${L('adam')}</b><br><small style="color:var(--mute)">امتحان کن: نرخ SGD را به ۰٫۵ نزدیک کن (زیگزاگ و ناپایداری) یا β را صفر کن (Momentum برابر SGD می‌شود).</small>`});
+},
+conv(el){
+  const IM={ 'خط عمودی':[0,0,9,9,0,0],'مربع':null,'گوشه':null};
+  const imgs={'لبه‌ی عمودی (تاریک | روشن)':Array.from({length:6},()=>[0,0,0,9,9,9]),
+    'مربع روشن':[[0,0,0,0,0,0],[0,9,9,9,0,0],[0,9,9,9,0,0],[0,9,9,9,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],
+    'خط افقی':[[0,0,0,0,0,0],[0,0,0,0,0,0],[9,9,9,9,9,9],[9,9,9,9,9,9],[0,0,0,0,0,0],[0,0,0,0,0,0]]};
+  const ker={'آشکارساز لبه‌ی عمودی':[[1,0,-1],[1,0,-1],[1,0,-1]],'آشکارساز لبه‌ی افقی':[[1,1,1],[0,0,0],[-1,-1,-1]],'میانگین‌گیر (محو)':[[1,1,1],[1,1,1],[1,1,1]].map(r=>r.map(v=>v/9)),'همانی (تغییری نمی‌دهد)':[[0,0,0],[0,1,0],[0,0,0]]};
+  shell(el,'کانولوشن: فیلتر روی تصویر می‌لغزد',
+   `<div class="row"><label>تصویر ورودی (۶×۶)</label><select id="im">${Object.keys(imgs).map(k=>`<option>${k}</option>`).join('')}</select></div>
+    <div class="row"><label>فیلتر (۳×۳)</label><select id="kr">${Object.keys(ker).map(k=>`<option>${k}</option>`).join('')}</select></div>
+    <p style="font-size:13.5px;margin:4px 0;color:var(--mute)">روی یکی از خانه‌های خروجی کلیک کن تا ببینی کدام پنجره‌ی ۳×۳ و چه محاسبه‌ای آن را ساخته.</p>
+    <div id="grids" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;direction:ltr;justify-content:center"></div><div class="out" id="o"></div>`);
+  let sel=[0,0];
+  const draw=()=>{const I=imgs[$('#im',el).value],K=ker[$('#kr',el).value];const O=[];
+    for(let i=0;i<4;i++){O.push([]);for(let j=0;j<4;j++){let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=I[i+a][j+b]*K[a][b];O[i].push(+s.toFixed(2))}}
+    const mx=Math.max(1,...O.flat().map(Math.abs));
+    const cell=(v,bg,col,extra='')=>`<td style="width:34px;height:34px;text-align:center;font-size:12px;border:1px solid var(--line);background:${bg};color:${col};${extra}">${v}</td>`;
+    const gI=`<table style="border-collapse:collapse">${I.map((r,i)=>`<tr>${r.map((v,j)=>{const inW=i>=sel[0]&&i<sel[0]+3&&j>=sel[1]&&j<sel[1]+3;return cell(v,`rgba(91,77,224,${v/9*0.85})`,v>5?'#fff':'var(--ink)',inW?'outline:3px solid var(--accent);outline-offset:-3px':'')}).join('')}</tr>`).join('')}</table>`;
+    const gK=`<table style="border-collapse:collapse">${K.map(r=>`<tr>${r.map(v=>cell(+v.toFixed(2),'var(--soft)','var(--ink)')).join('')}</tr>`).join('')}</table>`;
+    const gO=`<table style="border-collapse:collapse">${O.map((r,i)=>`<tr>${r.map((v,j)=>cell(v,v>=0?`rgba(15,179,138,${Math.abs(v)/mx*0.85})`:`rgba(229,73,141,${Math.abs(v)/mx*0.85})`,Math.abs(v)/mx>.5?'#fff':'var(--ink)',`cursor:pointer;${i===sel[0]&&j===sel[1]?'outline:3px solid var(--accent);outline-offset:-3px':''}`).replace('<td','<td data-i="'+i+'" data-j="'+j+'"')).join('')}</tr>`).join('')}</table>`;
+    $('#grids',el).innerHTML=`<div>${gI}<div style="text-align:center;font-size:12px">ورودی</div></div><b style="font-size:22px">⊛</b><div>${gK}<div style="text-align:center;font-size:12px">فیلتر</div></div><b style="font-size:22px">=</b><div>${gO}<div style="text-align:center;font-size:12px">نقشه‌ی ویژگی (۴×۴)</div></div>`;
+    $$('#grids td[data-i]',el).forEach(td=>td.onclick=()=>{sel=[+td.dataset.i,+td.dataset.j];draw()});
+    const terms=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)terms.push(`${I[sel[0]+a][sel[1]+b]}×${+K[a][b].toFixed(2)}`);
+    $('#o',el).innerHTML=`<div dir="ltr" style="font-family:monospace;font-size:12.5px">${terms.join(' + ')} = <b>${O[sel[0]][sel[1]]}</b></div><small style="color:var(--mute)">مقدار بزرگ مثبت = «الگوی فیلتر اینجا پیدا شد»؛ منفی = الگوی معکوس؛ نزدیک صفر = چیزی نیست.</small>`};
+  $$('select',el).forEach(s=>s.onchange=draw);draw();
+},
+threshold(el){
+  shell(el,'آستانه‌ی تصمیم و معیارهای ارزیابی (مثال: غربالگری یک بیماری — شبیه‌سازی آموزشی)',
+   `<p style="margin:0 0 6px;font-size:14px">مدل برای هر بیمار یک «امتیاز ریسک» می‌دهد. بیماران واقعی معمولاً امتیاز بالاتری دارند ولی دو گروه کمی هم‌پوشانی دارند. آستانه را عوض کن و ببین چه کسانی اشتباه تشخیص داده می‌شوند.</p>
+    ${slider('th','آستانه‌ی تصمیم',0,1,0.01,0.5)}${slider('prev','شیوع بیماری در جمعیت (٪)',1,50,1,10)}${slider('sep','قدرت جداسازی مدل',0.5,3.5,0.1,2)}
+    <div id="plot"></div><div id="cm"></div><div class="out" id="o"></div>`);
+  const cdf=z=>0.5*(1+Math.tanh(0.7978845608*(z+0.044715*z**3)));
+  bindRanges(el,()=>{const t=g(el,'th'),pv=g(el,'prev')/100,sp=g(el,'sep'),N=1000,P=N*pv,H=N-P;
+    // healthy ~ N(0.35,0.15), sick ~ N(0.35+sp*0.15,0.15) (clipped idea)
+    const mh=0.35,ms=0.35+sp*0.12,sd=0.15,
+      fpr=1-cdf((t-mh)/sd),tpr=1-cdf((t-ms)/sd);
+    const TP=P*tpr,FN=P-TP,FP=H*fpr,TN=H-FP;
+    const nd=(x,m)=>Math.exp(-0.5*((x-m)/sd)**2),X=v=>20+v*560;let dh='',ds='';
+    for(let i=0;i<=100;i++){const v=i/100,xx=X(v);dh+=(i?'L':'M')+xx+','+(150-nd(v,mh)*110*Math.min(1,H/ P/3+0.2));ds+=(i?'L':'M')+xx+','+(150-nd(v,ms)*110)}
+    $('#plot',el).innerHTML=SV(600,175,`<path d="${dh}" style="fill:none;stroke:var(--blue);stroke-width:3"/><path d="${ds}" style="fill:none;stroke:var(--accent);stroke-width:3"/><line x1="${X(t)}" y1="10" x2="${X(t)}" y2="150" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4"/><text x="${X(t)}" y="166" text-anchor="middle">آستانه</text><text x="30" y="20" style="fill:var(--blue);font-weight:700">سالم‌ها</text><text x="540" y="20" style="fill:var(--accent);font-weight:700">بیماران</text>`);
+    const c=(v,bg)=>`<td style="padding:6px 12px;text-align:center;background:${bg}">${Math.round(v)}</td>`;
+    $('#cm',el).innerHTML=`<table style="margin:8px auto;border-collapse:collapse;font-size:14px" dir="rtl"><tr><th></th><th>پیش‌بینی: بیمار</th><th>پیش‌بینی: سالم</th></tr><tr><th>واقعاً بیمار (${Math.round(P)})</th>${c(TP,'var(--tip)')}${c(FN,'var(--mist)')}</tr><tr><th>واقعاً سالم (${Math.round(H)})</th>${c(FP,'var(--warn)')}${c(TN,'var(--tip)')}</tr></table><div style="text-align:center;font-size:12px;color:var(--mute)">سبز = درست · نارنجی = هشدار اشتباه (FP) · قرمز = بیمارِ از دست رفته (FN)</div>`;
+    const sens=TP/P,spec=TN/H,prec=TP+FP>0?TP/(TP+FP):0,acc=(TP+TN)/N;
+    $('#o',el).innerHTML=`Sensitivity (Recall) = <b>${(sens*100).toFixed(0)}٪</b> · Specificity = <b>${(spec*100).toFixed(0)}٪</b> · Precision = <b>${(prec*100).toFixed(0)}٪</b> · Accuracy = <b>${(acc*100).toFixed(0)}٪</b><br><small style="color:var(--mute)">توجه: وقتی بیماری نادر است (مثلاً ۱٪)، یک مدل «همه را سالم بگو» هم Accuracy ≈ ۹۹٪ دارد ولی هیچ بیماری را پیدا نمی‌کند! به همین دلیل فقط Accuracy کافی نیست.</small>`});
+},
+attention(el){
+  const W=['پرستار','داروی','بیمار','را','تزریق','کرد','و','او','خوب','شد'];
+  const E={'پرستار':[1,0,.2,0],'داروی':[0,1,0,.3],'بیمار':[.1,0,1,.2],'را':[0,0,0,0],'تزریق':[.2,.8,.1,.5],'کرد':[.3,.2,0,.6],'و':[0,0,0,.1],'او':[.1,0,1,.1],'خوب':[0,0,.3,.9],'شد':[0,.1,.2,.8]};
+  shell(el,'Self-Attention: هر کلمه به کدام کلمه‌ها نگاه می‌کند؟ (نمونه‌ی ساده‌شده)',
+   `<p style="margin:0 0 6px;font-size:14px">جمله: «پرستار داروی بیمار را تزریق کرد و او خوب شد.» روی یک کلمه (query) کلیک کن و ببین توجه‌اش بین بقیه چطور پخش می‌شود. برداشت‌ها دست‌ساز و آموزشی‌اند، نه خروجی یک مدل واقعی.</p>
+    <div id="words" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>${slider('sc','تیزی توجه (scale)',0.5,6,0.1,2.5)}<div id="plot"></div><div class="out" id="o"></div>`);
+  let q=7;
+  const draw=()=>{const sc=g(el,'sc'),qv=E[W[q]];
+    const raw=W.map(w=>E[w].reduce((s,v,i)=>s+v*qv[i],0)*sc),m=Math.max(...raw),e=raw.map(v=>Math.exp(v-m)),s=e.reduce((a,b)=>a+b),p=e.map(v=>v/s);
+    $('#words',el).innerHTML=W.map((w,i)=>`<span class="pill" data-i="${i}" style="${i===q?'background:var(--brand);color:#fff':''}">${w}</span>`).join('');
+    $$('#words .pill',el).forEach(x=>x.onclick=()=>{q=+x.dataset.i;draw()});
+    $('#plot',el).innerHTML=SV(600,40+W.length*0,W.map((w,i)=>`<g><rect x="${4+i*59}" y="${34-p[i]*30}" width="50" height="${p[i]*30+1}" rx="4" style="fill:var(--brand2);opacity:${0.35+p[i]*.65}"/><text x="${29+i*59}" y="12" text-anchor="middle" style="font-size:11px">${(p[i]*100).toFixed(0)}٪</text></g>`).join(''));
+    const top=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,2);
+    $('#o',el).innerHTML=`وقتی «<b>${W[q]}</b>» پردازش می‌شود، بیشترین توجه به «<b>${W[top[0][1]]}</b>» (${(top[0][0]*100).toFixed(0)}٪) و بعد «${W[top[1][1]]}» (${(top[1][0]*100).toFixed(0)}٪) است. مجموع وزن‌ها ۱ است (softmax).${W[q]==='او'?'<br>🎯 «او» به «بیمار» ارجاع می‌دهد — attention می‌تواند ارجاع‌های دور را حل کند.':''}`};
+  $('#sc',el).addEventListener('input',()=>{$('#scv',el).textContent=$('#sc',el).value;draw()});draw();
 }
 };
 
