@@ -269,3 +269,41 @@ def lr_fig():
 
 
 lr_fig()
+
+
+# 13) confusion matrix + ROC (chapter 6) --------------------------------------
+def roc_fig():
+    b = ""
+    # --- confusion matrix (left) -------------------------------------------
+    mx, my, cw, ch = 70, 80, 128, 62
+    b += text(mx + cw + 15, my - 30, "پیش‌بینی مدل", 13, bold=True)
+    b += text(mx + cw / 2, my - 8, "بیمار", 12.5, bold=True, color="var(--brand)")
+    b += text(mx + cw + cw / 2, my - 8, "سالم", 12.5, bold=True, color="var(--brand)")
+    b += text(mx - 26, my + ch / 2 - 8, "واقعاً", 12, color="var(--mute)") + text(mx - 26, my + ch / 2 + 10, "بیمار", 12, bold=True)
+    b += text(mx - 26, my + ch + ch / 2 - 8, "واقعاً", 12, color="var(--mute)") + text(mx - 26, my + ch + ch / 2 + 10, "سالم", 12, bold=True)
+    cells = [(0, 0, "TP", "۳۰", "var(--tip)"), (0, 1, "FN", "۱۰", "var(--mist)"),
+             (1, 0, "FP", "۱۵", "var(--warn)"), (1, 1, "TN", "۱۴۵", "var(--tip)")]
+    for r, c, en, num, col in cells:
+        x, y = mx + c * cw, my + r * ch
+        b += f'<rect x="{x}" y="{y}" width="{cw-4}" height="{ch-4}" rx="10" style="fill:{col};stroke:var(--line)"/>'
+        b += text(x + cw / 2 - 2, y + 24, en, 13, bold=True)
+        b += text(x + cw / 2 - 2, y + 44, num + " بیمار", 12.5)
+    b += text(mx + cw - 2, my + ch * 2 + 26, "مثال عددی فصل: از ۲۰۰ بیمار؛ بدخیم = کلاس مثبت", 12, color="var(--mute)")
+    # --- ROC (right) --------------------------------------------------------
+    x0, y0, w, h = 370, 55, 210, 150
+    b += f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="8" style="fill:var(--panel);stroke:var(--line)"/>'
+    pts = [(0, 0), (0.02, 0.75), (0.05, 0.9), (0.1, 0.95), (0.2, 0.98), (0.4, 0.99), (1, 1)]
+    px = lambda t: x0 + w * t
+    py = lambda v: y0 + h - h * v
+    poly = " ".join(f"{px(a):.1f},{py(v):.1f}" for a, v in pts) + f" {px(1):.1f},{py(0):.1f}"
+    b += f'<polygon points="{poly}" style="fill:var(--brand2);opacity:.16"/>'
+    b += f'<polyline points="{" ".join(f"{px(a):.1f},{py(v):.1f}" for a, v in pts)}" style="fill:none;stroke:var(--brand);stroke-width:3"/>'
+    b += f'<line x1="{px(0)}" y1="{py(0)}" x2="{px(1)}" y2="{py(1)}" style="stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4"/>'
+    b += text(px(0.58), py(0.42), "خط تصادفی (AUC=۰٫۵)", 11, color="var(--mute)")
+    b += text(px(0.36), py(0.80), "منحنی مدل خوب (AUC≈۰٫۹۹)", 11.5, bold=True, color="var(--brand)")
+    b += text(x0 + w / 2, y0 + h + 24, "نرخ هشدار اشتباه (FPR) ←", 12, color="var(--mute)")
+    b += f'<text x="{x0 - 10}" y="{y0 + h / 2}" transform="rotate(-90 {x0 - 10} {y0 + h / 2})" text-anchor="middle" style="font-size:12px;fill:var(--mute)">نرخ کشف بیمار (TPR) ←</text>'
+    write("roc-cm", svg(620, 250, b))
+
+
+roc_fig()

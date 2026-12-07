@@ -10,3 +10,6 @@
 | 2 | ۵ | بیش‌برازش و کم‌برازش چیست؟ | fa | آموزش یادگیری ماشین (آپارات) | https://www.aparat.com/v/rec8l6u | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | Overfitting/Underfitting فارسی | در دسترس — فقط لینک |
 | 3 | ۵ | Cross Validation - Machine Learning Fundamentals | en | StatQuest with Josh Starmer | https://www.youtube.com/watch?v=fSytzGwwBVw | https://www.youtube-nocookie.com/embed/fSytzGwwBVw | ۱۴۰۵/۰۹/۱۶ | k-fold اعتبارسنجی متقاطع | در دسترس — embed فعال |
 | 4 | ۵ | Understanding Dropout (C2W1L07) | en | Andrew Ng / DeepLearning.AI | https://www.youtube.com/watch?v=ARq74QuavAo | https://www.youtube-nocookie.com/embed/ARq74QuavAo | ۱۴۰۵/۰۹/۱۶ | Dropout | در دسترس — embed فعال |
+| 5 | ۶ | ROC and AUC, Clearly Explained! | en | StatQuest with Josh Starmer | https://www.youtube.com/watch?v=4jRBRDbJemM | https://www.youtube-nocookie.com/embed/4jRBRDbJemM | ۱۴۰۵/۰۹/۱۶ | منحنی ROC و AUC | در دسترس — embed فعال |
+| 6 | ۶ | ماتریس درهم‌ریختگی — دوره‌ی فارسی یادگیری ماشین در پایتون | fa | سری آموزش یادگیری ماشین در پایتون | https://www.youtube.com/watch?v=zVtSDBvaQIY | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | Confusion Matrix فارسی | در دسترس — فقط لینک |
+| 7 | ۶ | یادگیری ماشین \| معیارهای دقت عملکرد | fa | سری آموزش یادگیری ماشین (آپارات) | https://www.aparat.com/v/s03r203 | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | معیارهای ارزیابی فارسی | در دسترس — فقط لینک |
