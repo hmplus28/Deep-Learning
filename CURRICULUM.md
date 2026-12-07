@@ -116,3 +116,30 @@
 - **کویز**
 - **پروژه‌ی فصل**
 - **پرامپت برای ایجنت**
+
+## فصل ۵: تعمیم‌پذیری و Regularization
+
+- **این فصل چرا مهم است؟**
+- **۱. Bias و Variance؛ Overfitting و Underfitting**
+  - خواندن منحنی‌های یادگیری
+- **۲. تقسیم داده و اعتبارسنجی**
+  - Train/Val/Test
+  - Cross-validation
+  - نشت داده (Leakage)
+- **۳. Weight Decay و L1/L2**
+  - یک قدم، دستی
+  - L1 یا L2؟
+- **۴. Dropout**
+  - چرا کار می‌کند
+  - train در برابر eval
+- **۵. Early Stopping**
+- **۶. Batch Normalization و Layer Normalization**
+  - تفاوت با LayerNorm و جای هر کدام
+- **۷. Data Augmentation**
+- **۸. چک‌لیست مقابله با Overfitting**
+  - آزمایش جمع‌بندی: ۲۰۰۰ نمونه‌ی Fashion-MNIST
+  - چک‌لیست
+- **تمرین‌ها**
+- **کویز**
+- **پروژه‌ی فصل**
+- **پرامپت برای ایجنت**
