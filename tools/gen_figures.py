@@ -307,3 +307,41 @@ def roc_fig():
 
 
 roc_fig()
+
+
+# 14) text -> embedding map (chapter 10) --------------------------------------
+def emb_fig():
+    b = ""
+    # pipeline: جمله -> توکن -> id -> بردار
+    steps = [("جمله", "«فیلم خوب بود»"), ("توکن‌ها", "فیلم · خوب · بود"),
+             ("شناسه", "[۴، ۶، ۲]"), ("بردارها", "۳ بردار ۴بعدی")]
+    x0, y0 = 30, 40
+    for i, (h, s) in enumerate(steps):
+        x = x0 + i * 145
+        b += box(x, y0, 130, 52, h, "var(--ex)", "var(--exb)", bold=True, size=13)
+        b += text(x + 65, y0 + 72, s, 12, color="var(--mute)")
+        if i < 3:
+            b += arrow(x + 132, y0 + 26, x + 143, y0 + 26, "arb", color="var(--brand)")
+    # semantic map
+    mx, my, mw, mh = 60, 130, 220, 110
+    b += f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" rx="10" style="fill:var(--panel);stroke:var(--line)"/>'
+    pts = {"خوب": (30, 35, "var(--tipb)"), "عالی": (55, 22, "var(--tipb)"), "دوست‌داشتم": (28, 62, "var(--tipb)"),
+           "بد": (165, 78, "var(--mistb)"), "افتضاح": (185, 92, "var(--mistb)"), "خسته‌کننده": (150, 55, "var(--mistb)")}
+    for w, (dx, dy, col) in pts.items():
+        b += f'<circle cx="{mx+dx}" cy="{my+dy}" r="4" style="fill:{col}"/>'
+        b += text(mx + dx, my + dy - 9, w, 11, color=col, bold=True)
+    b += text(mx + mw / 2, my + mh + 22, "نقشه‌ی معنایی ۲بعدیِ شهودی: کلمات هم‌معنا نزدیک هم", 12, color="var(--mute)")
+    # angle intuition
+    ax, ay = 350, 130
+    b += f'<rect x="{ax}" y="{my}" width="{mw}" height="{mh}" rx="10" style="fill:var(--panel);stroke:var(--line)"/>'
+    o = (ax + 60, my + 75)
+    b += f'<line x1="{o[0]}" y1="{o[1]}" x2="{o[0]+90}" y2="{o[1]-45}" style="stroke:var(--tipb);stroke-width:3"/>'
+    b += f'<line x1="{o[0]}" y1="{o[1]}" x2="{o[0]+100}" y2="{o[1]+20}" style="stroke:var(--mistb);stroke-width:3"/>'
+    b += text(o[0] + 95, o[1] - 52, "خوب", 11.5, color="var(--tipb)", bold=True)
+    b += text(o[0] + 108, o[1] + 26, "بد", 11.5, color="var(--mistb)", bold=True)
+    b += text(o[0] - 14, o[1] + 5, "مبدأ", 10.5, color="var(--mute)")
+    b += text(ax + mw / 2, my + mh + 22, "«زاویه‌ی» دو بردار = شباهت معنایی (cosine)", 12, color="var(--mute)")
+    write("emb-map", svg(620, 270, b))
+
+
+emb_fig()
