@@ -34,3 +34,5 @@
 | 26 | ۱۳ | آموزش Huggingface و ParsBERT برای پردازش متن فارسی | fa | آموزش فارسی Hugging Face و ParsBERT | https://www.youtube.com/watch?v=P0DusRvNXns | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | ParsBERT فارسی | در دسترس — فقط لینک |
 | 27 | ۱۳ | آموزش فاین‌تیون مدل‌های Huggingface | fa | سری آموزش فارسی فاین‌تیون | https://www.youtube.com/watch?v=PXLdpq2kjGY | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | fine-tune فارسی | در دسترس — فقط لینک |
 | 28 | ۱۳ | Instruction-Tuning with Hugging Face | en | آموزش انگلیسی Hugging Face | https://www.youtube.com/watch?v=tHIPjZHycvo | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | instruction tuning | در دسترس — فقط لینک |
+| 29 | ۱۴ | Lecture 10.1 — Autoencoders [Introduction] | en | Hugo Larochelle (درس دانشگاهی) | https://www.youtube.com/watch?v=C0MrVovn6s4 | https://www.youtube-nocookie.com/embed/C0MrVovn6s4 | ۱۴۰۵/۰۹/۱۷ | ایده‌ی AE و پیوند با PCA | در دسترس — embed فعال |
+| 30 | ۱۴ | Lecture 11.4 — Autoencoders: Variational | en | Hugo Larochelle (درس دانشگاهی) | https://www.youtube.com/watch?v=Myz8UPECgdI | https://www.youtube-nocookie.com/embed/Myz8UPECgdI | ۱۴۰۵/۰۹/۱۷ | ریاضیات VAE و ELBO | در دسترس — embed فعال |

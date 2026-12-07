@@ -345,3 +345,34 @@ def emb_fig():
 
 
 emb_fig()
+
+
+# 15) AE -> VAE pipeline (chapter 14) -----------------------------------------
+def ae_fig():
+    b = ""
+    # AE pipeline
+    b += box(30, 30, 110, 46, "ورودی\n۲۸×۲۸", "var(--panel)", "var(--line)", bold=True)
+    b += arrow(142, 53, 168, 53)
+    b += box(170, 30, 130, 46, "Encoder\nفشرده‌سازی", "var(--panel)", "var(--line)", bold=True)
+    b += arrow(302, 53, 328, 53)
+    b += box(330, 22, 120, 62, "Bottleneck\nz (۳۲ بعدی)", "var(--soft)", "var(--brand)", bold=True)
+    b += arrow(452, 53, 478, 53)
+    b += box(480, 30, 130, 46, "Decoder\nبازسازی", "var(--panel)", "var(--line)", bold=True)
+    b += arrow(612, 53, 638, 53)
+    b += box(640, 30, 110, 46, "خروجی\n~ورودی", "var(--panel)", "var(--line)", bold=True)
+    b += text(390, 112, "هزینه = فاصله‌ی خروجی از ورودی (MSE)", 12.5, color="var(--mute)")
+    # VAE: probabilistic latent
+    b += text(390, 148, "در VAE همان گلوگاه احتمالی می‌شود: μ و σ — نمونه‌گیری z ~ N(μ, σ²)", 13, color="var(--ink)", bold=True)
+    b += box(150, 170, 480, 120, "", "var(--panel)", "var(--line)")
+    # small gaussian blobs
+    for i, (cx, cy, lbl) in enumerate([(240, 210, "خوشه‌ی\nکفش"), (390, 200, "خوشه‌ی\nپیراهن"), (540, 215, "خوشه‌ی\nکیف")]):
+        b += f'<ellipse cx="{cx}" cy="{cy}" rx="55" ry="26" style="fill:var(--soft);stroke:var(--tipb);stroke-dasharray:4 3"/>'
+        b += f'<circle cx="{cx}" cy="{cy}" r="5" style="fill:var(--tipb)"/>'
+        b += text(cx, cy + 46, lbl, 11.5, color="var(--tipb)")
+    b += arrow(636, 228, 672, 228, "ar")
+    b += text(690, 232, "z جدید\nاز N(0,I)", 11.5, color="var(--mistb)")
+    b += text(390, 312, "نمونه‌گیری از فضای پیوسته → تولید تصویر جدید؛ درون‌یابی بین دو z → گذار نرم", 12.5, color="var(--mute)")
+    write("ae-vae", svg(780, 335, b))
+
+
+ae_fig()
