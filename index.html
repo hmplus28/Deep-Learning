@@ -158,6 +158,16 @@ svg text{unicode-bidi:plaintext}
 .widget .pill{display:inline-block;padding:0 10px;border-radius:99px;background:var(--soft);font-size:13px;margin:2px;cursor:pointer;border:1px solid var(--line)}
 .widget .pill:hover{border-color:var(--brand)}
 .good{color:var(--sumb);font-weight:700}.bad{color:var(--mistb);font-weight:700}
+/* video cards */
+.vidcard{border:1px solid var(--line);border-radius:16px;margin:1.5em 0;background:var(--soft);overflow:hidden}
+.vidcard .vh{padding:10px 16px;font-weight:800;color:var(--brand);display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.7}
+.vidcard .vwrap{position:relative;width:100%;padding-top:56.25%;background:#000}
+.vidcard .vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vidcard .vbody{padding:10px 16px 14px;font-size:14.5px;line-height:1.9;color:var(--ink)}
+.vidcard .vchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.vidcard .vchips span{background:var(--panel);border:1px solid var(--line);padding:1px 10px;border-radius:99px;font-size:12.5px}
+.vidcard .vbody a.vlink{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:4px 14px}
+.vidcard .vbody a.vlink:hover{border-color:var(--brand);color:var(--brand)}
 /* lab panel */
 .lab{border:2px solid var(--brand);border-radius:22px;margin:2.4em 0 1em;padding:22px clamp(16px,3vw,28px);background:linear-gradient(180deg,var(--ex),var(--panel) 60%)}
 .lab .lh{display:flex;gap:14px;align-items:center;margin-bottom:6px}
@@ -271,6 +281,7 @@ const renderer={
   code(code,info){
     const [lang,tag]=(info||'').trim().split(/\s+/);
     if(lang==='quiz') return quizHtml(code);
+    if(lang==='video') return videoHtml(code);
     if(lang==='widget') return `<div class="widget" data-w="${esc(tag||'')}"></div>`;
     if(lang==='output') return `<div class="outblock"><div class="olab">📤 خروجی نمونه</div><pre>${esc(code)}</pre></div>`;
     if(lang==='text' && tag==='agent') return `<div class="agentbox"><div class="cbhead"><span>🤖 پرامپت برای ایجنت (کپی کن و به ایجنت بده)</span><button class="btn copy">کپی</button></div><pre>${esc(code)}</pre></div>`;
@@ -287,6 +298,15 @@ function quizHtml(src){
   const id='q'+Math.random().toString(36).slice(2,8);
   const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
   return `<div class="quiz"><div class="q">❓ ${inl(q)}</div>${opts.map(o=>`<label data-ok="${o.ok}"><input type="radio" name="${id}" hidden> ${inl(o.t)}</label>`).join('')}<div class="exp">💡 ${inl(exp)}</div></div>`;
+}
+
+function videoHtml(src){
+  const f={};src.trim().split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0)f[l.slice(0,i).trim()]=l.slice(i+1).trim()});
+  const L={fa:'🗣 فارسی',en:'🌍 انگلیسی'};
+  const chips=[f.lang?(L[f.lang]||f.lang):'',f.channel?`👤 ${f.channel}`:'',f.duration?`⏱ ${f.duration}`:''].filter(Boolean)
+    .map(c=>`<span>${esc(c)}</span>`).join('');
+  const emb=f.embed?`<div class="vwrap"><iframe src="${esc(f.embed)}" title="${esc(f.title||'ویدئوی آموزشی')}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture"></iframe></div>`:'';
+  return `<div class="vidcard"><div class="vh">🎬 ${esc(f.title||'ویدئوی پیشنهادی')}</div>${emb}<div class="vbody"><div class="vchips">${chips}</div>${esc(f.desc||'')}<br><a class="vlink" href="${esc(f.url||'#')}" target="_blank" rel="noopener">▶ مشاهده در منبع اصلی</a></div></div>`;
 }
 
 const CALL={TIP:['tip','💡','نکته'],WARN:['warn','⚠️','هشدار'],EXAMPLE:['example','🎯','مثال'],KEY:['key','🔑','مفهوم کلیدی'],INFO:['info','ℹ️','بدانید'],
