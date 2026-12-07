@@ -31,3 +31,6 @@
 | 23 | ۱۲ | Transformers, the tech behind LLMs (Deep Learning Ch.5) | en | 3Blue1Brown | https://www.youtube.com/watch?v=wjZofJX0v4M | https://www.youtube-nocookie.com/embed/wjZofJX0v4M | ۱۴۰۵/۰۹/۱۶ | نمای کلی Transformer | در دسترس — embed فعال |
 | 24 | ۱۲ | Let's build GPT: from scratch, in code, spelled out | en | Andrej Karpathy | https://www.youtube.com/watch?v=kCc8FmEb1nY | https://www.youtube-nocookie.com/embed/kCc8FmEb1nY | ۱۴۰۵/۰۹/۱۶ | ساخت mini-GPT قدم‌به‌قدم | در دسترس — embed فعال |
 | 25 | ۱۲ | درس یادگیری عمیق: ترانسفرمرها (بهار ۱۴۰۳) | fa | درس دانشگاهی یادگیری عمیق فارسی | https://www.youtube.com/watch?v=t9RWcm6M8FQ | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | Transformer فارسی دانشگاهی | در دسترس — فقط لینک |
+| 26 | ۱۳ | آموزش Huggingface و ParsBERT برای پردازش متن فارسی | fa | آموزش فارسی Hugging Face و ParsBERT | https://www.youtube.com/watch?v=P0DusRvNXns | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | ParsBERT فارسی | در دسترس — فقط لینک |
+| 27 | ۱۳ | آموزش فاین‌تیون مدل‌های Huggingface | fa | سری آموزش فارسی فاین‌تیون | https://www.youtube.com/watch?v=PXLdpq2kjGY | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | fine-tune فارسی | در دسترس — فقط لینک |
+| 28 | ۱۳ | Instruction-Tuning with Hugging Face | en | آموزش انگلیسی Hugging Face | https://www.youtube.com/watch?v=tHIPjZHycvo | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | instruction tuning | در دسترس — فقط لینک |
