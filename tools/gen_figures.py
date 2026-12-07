@@ -376,3 +376,42 @@ def ae_fig():
 
 
 ae_fig()
+
+
+# 16) 3-class spiral dataset (chapter 02) -------------------------------------
+def spiral_fig():
+    import numpy as np
+    # همان تابع make_spiral درس (n=100, k=3, seed=0) — شکل باید دقیقاً همان داده باشد
+    def make_spiral(n=100, k=3, seed=0):
+        rng = np.random.default_rng(seed)
+        X = np.zeros((n * k, 2)); y = np.zeros(n * k, dtype=int)
+        for c in range(k):
+            ix = range(n * c, n * (c + 1))
+            r = np.linspace(0.0, 1, n)
+            t = np.linspace(c * 4, (c + 1) * 4, n) + rng.normal(0, 0.2, n)
+            X[ix] = np.c_[r * np.sin(t), r * np.cos(t)]
+            y[ix] = c
+        return X, y
+    X, y = make_spiral()
+    W, H = 560, 340
+    cx, cy, sc = W / 2, 160, 120
+    cols = ["var(--brand)", "var(--tipb)", "var(--mistb)"]
+    b = ""
+    # محورهای کم‌رنگ
+    b += f'<line x1="{cx-250}" y1="{cy}" x2="{cx+250}" y2="{cy}" style="stroke:var(--line);stroke-width:1"/>'
+    b += f'<line x1="{cx}" y1="{cy-130}" x2="{cx}" y2="{cy+130}" style="stroke:var(--line);stroke-width:1"/>'
+    b += text(cx + 252, cy + 4, "x₁", 12, color="var(--mute)")
+    b += text(cx + 12, cy - 136, "x₂", 12, color="var(--mute)")
+    for c in range(3):
+        m = y == c
+        for xi, yi in X[m]:
+            b += f'<circle cx="{cx + xi*sc:.1f}" cy="{cy - yi*sc:.1f}" r="3.2" style="fill:{cols[c]};fill-opacity:0.85"/>'
+    # راهنما
+    for i, (lx, lbl) in enumerate([(430, "کلاس ۰"), (490, "کلاس ۱"), (550, "کلاس ۲")]):
+        b += f'<circle cx="{lx}" cy="{H-34}" r="5" style="fill:{cols[i]}"/>'
+        b += text(lx + 4, H - 14, lbl, 12, color="var(--ink)")
+    b += text(W / 2, 20, "۳۰۰ نمونه در ۳ شاخه‌ی مارپیچی — بدون مرز خطی", 13, color="var(--ink)", bold=True)
+    write("spiral", svg(W, H, b))
+
+
+spiral_fig()
