@@ -279,3 +279,19 @@
 - **کویز**
 - **پروژه‌ی فصل**
 - **پرامپت برای ایجنت**
+
+## فصل ۱۲: Transformer
+
+- **این فصل چرا مهم است؟**
+- **۱. نگاه کلی به معماری**
+- **۲. Multi-Head Attention**
+- **۳. Positional Encoding**
+- **۴. بلوک Transformer**
+- **۵. Decoder و ماسک علّی**
+- **۶. پروژه: mini-GPT روی tinyshakespeare**
+  - نمونه‌برداری و temperature
+- **۷. Encoder-only / Decoder-only / Encoder-Decoder**
+- **تمرین‌ها**
+- **کویز**
+- **پروژه‌ی فصل**
+- **پرامپت برای ایجنت**
