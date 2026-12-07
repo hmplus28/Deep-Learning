@@ -415,3 +415,45 @@ def spiral_fig():
 
 
 spiral_fig()
+
+
+# 17) diffusion forward/reverse on 2D spiral (chapter 16) ----------------------
+def diff_fig():
+    import numpy as np
+    rngd = np.random.default_rng(0)
+    n, k = 160, 3
+    X = np.zeros((n * k, 2))
+    for c in range(k):
+        ix = range(n * c, n * (c + 1))
+        r = np.linspace(0.0, 1, n)
+        t = np.linspace(c * 4, (c + 1) * 4, n) + rngd.normal(0, 0.2, n)
+        X[ix] = np.c_[r * np.sin(t), r * np.cos(t)]
+    T = 200
+    beta = np.linspace(1e-4, 0.02, T)
+    abar = np.cumprod(1.0 - beta)
+    rng = np.random.default_rng(3)
+    W, H = 640, 150
+    ts = [0, 50, 100, 199]
+    cols = ["var(--brand)", "var(--tipb)", "var(--mistb)"]
+    b = ""
+    cx0, cy0, sc = 70, 78, 58
+    for i, t in enumerate(ts):
+        cx = cx0 + i * 165
+        if t == 0:
+            pts = X
+        else:
+            e = rng.normal(size=X.shape)
+            pts = np.sqrt(abar[t]) * X + np.sqrt(1 - abar[t]) * e
+        for (xi, yi), c in zip(pts, [cols[0]] * n + [cols[1]] * n + [cols[2]] * n):
+            b += f'<circle cx="{cx + xi*sc:.1f}" cy="{cy0 - yi*sc:.1f}" r="1.7" style="fill:{c};fill-opacity:0.8"/>'
+        lbl = "t=0\nداده" if t == 0 else ("t=199\nنویز" if t == 199 else f"t={t}")
+        b += text(cx, 142, lbl.replace("\n", " · "), 11.5, color="var(--mute)")
+        if i < 3:
+            b += arrow(cx + 72, cy0, cx + 92, cy0, "arb", color="var(--mute)")
+    b += text(W / 2, 20, "رو‌به‌جلو: داده به‌تدریج در نویز حل می‌شود (فرم بسته‌ی q)", 13, color="var(--ink)", bold=True)
+    b += arrow(80, 30, 560, 30, "ar", color="var(--brand)")
+    b += text(W / 2, 46, "معکوس: شبکه‌ی نویزیاب، گام‌به‌گام نویز را برمی‌دارد ← تولید", 12, color="var(--brand)")
+    write("diffusion-2d", svg(W, H, b))
+
+
+diff_fig()

@@ -39,3 +39,6 @@
 | 31 | ۱۵ | What Are GANs? | Generative Adversarial Networks Tutorial | en | Simplilearn | https://www.youtube.com/watch?v=MZmNxvLDdV0 | https://www.youtube-nocookie.com/embed/MZmNxvLDdV0 | ۱۴۰۵/۰۹/۱۸ | مقدمه‌ی تصویری GAN | در دسترس — embed فعال |
 | 32 | ۱۵ | یادگیری عمیق: درس ۱۶ — شبکه‌های مولد خصمانه GAN | fa | درس دانشگاهی یادگیری عمیق فارسی | https://www.youtube.com/watch?v=A-AT__6oE0Y | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | GAN فارسی دانشگاهی | در دسترس — فقط لینک |
 | 33 | ۱۵ | شبکه‌های GAN (مولد تخاصمی) — قسمت ۲، مهندس خالویی | fa | آموزش فارسی GAN (آپارات) | https://www.aparat.com/v/q1L9V | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | GAN فارسی آپارات | در دسترس — فقط لینک |
+| 34 | ۱۶ | Diffusion Models from scratch — DDPM PyTorch Implementation | en | سری آموزشی انگلیسی پیاده‌سازی DDPM | https://www.youtube.com/watch?v=vu6eKteJWew | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | پیاده‌سازی DDPM | در دسترس — فقط لینک |
+| 35 | ۱۶ | How I Understand Diffusion Models | en | ویدئو تحلیلی انگلیسی مدل‌های انتشار | https://www.youtube.com/watch?v=i2qSxMVeVLI | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | روایت مفهومی انتشار | در دسترس — فقط لینک |
+| 36 | ۱۶ | آموزش تخصصی Stable Diffusion | fa | سری آموزش فارسی استیبل دیفیوژن | https://www.youtube.com/playlist?list=PLYaIbc8xS60HpsNoF1DdHLaX2sv_OSPMg | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | کاربرد استیبل دیفیوژن فارسی | در دسترس — فقط لینک |
