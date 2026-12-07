@@ -1,15 +1,40 @@
-# یادگیری عمیق پروژه‌محور (PyTorch + TensorFlow)
+# Project-Based Deep Learning (PyTorch + TensorFlow) | یادگیری عمیق پروژه‌محور
 
-دوره‌ی فارسی و عملی یادگیری عمیق. درس‌ها در `lessons/*.md` هستند.
+> A comprehensive, hands-on **Persian Deep Learning course** featuring dual-framework **PyTorch & TensorFlow/Keras** code, interactive HTML lessons, Colab notebooks, quizzes, and practical exercises.
 
-- خواندن: فایل `index.html` را در مرورگر باز کنید (درسنامه، کد دوفریمورکی، تمرین، کویز، پرامپت ایجنت).
-- نوت‌بوک‌های Colab: پوشه‌ی `notebooks/`
-- سرفصل‌های کامل همه‌ی ۱۸ فصل (با زیرفصل): `OUTLINE.md`؛ اسکلت خام هر فصل برای ایجنت‌ها: `outline/`
-- سرفصل‌های فصل‌های نوشته‌شده (خودکار): `CURRICULUM.md`
-- استاندارد نگارش و تدریس: [`TEACHING_STYLE.md`](TEACHING_STYLE.md) (راهنمای مشارکت: `AGENTS.md`)
-- منابع و مجوز تصاویر: `IMAGES.md`
-- بازسازی بعد از ویرایش درس‌ها: `python3 build.py`
+[![Framework: PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Framework: TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Language: Persian](https://img.shields.io/badge/Language-Persian%20%2F%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-blue?style=for-the-badge)]()
 
-## انتشار آنلاین
-با هر پوش روی `main`، GitHub Actions سایت را روی GitHub Pages منتشر می‌کند (`.github/workflows/pages.yml`).
-آدرس: https://hmplus28.github.io/Deep-Learning/
+---
+
+## English Overview
+
+This repository hosts a structured, project-driven **Deep Learning curriculum in Persian**, designed to bridge mathematical intuition with production-ready **PyTorch** and **TensorFlow** implementations.
+
+### Key Highlights
+- **Dual-Framework Code:** Every concept implemented side-by-side in both `PyTorch` and `TensorFlow/Keras`.
+- **Interactive Web Reader:** Open `index.html` in any browser for formatted lessons, diagrams, quizzes, and agent prompts.
+- **Hands-On Notebooks:** Ready-to-run Google Colab notebooks and step-by-step coding exercises.
+- **Structured Curriculum:** Guided progression from neural network foundations to modern architectures (`CURRICULUM.md`, `OUTLINE.md`).
+
+### Quick Start
+```bash
+git clone https://github.com/hmplus28/Deep-Learning.git
+# Open index.html in your browser, or run python build.py after editing lessons/*.md
+```
+
+---
+
+## معرفی فارسی — دوره پروژه‌محور یادگیری عمیق (PyTorch + TensorFlow)
+
+مجموعه آموزشی **عملی و پروژه‌محور یادگیری عمیق به زبان فارسی**؛ هر مبحث همراه با کد دوفریمورکی (**PyTorch** و **TensorFlow**)، درسنامه‌های تعاملی، نوت‌بوک‌های اجرایی، تمرین و آزمون طراحی شده است.
+
+### ویژگی‌های کلیدی
+- **کدنویسی هم‌زمان با دو فریمورک:** پیاده‌سازی تمام مفاهیم با هر دو کتابخانه `PyTorch` و `TensorFlow/Keras`.
+- **رابط مطالعه تعاملی:** با باز کردن فایل `index.html` در مرورگر به درسنامه‌ها، نمودارها، تمرین‌ها و کوییزها دسترسی دارید.
+- **مسیر یادگیری استاندارد:** از مبانی شبکه‌های عصبی تا مدل‌های پیشرفته و کاربردهای عملی.
+
+---
+
+**Author / نویسنده:** [Hamidreza Mehrabadi](https://hamidrezamehrabadi.ir/)
