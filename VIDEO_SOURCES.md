@@ -25,3 +25,6 @@
 | 17 | ۱۰ | Word Embedding and Word2Vec, Clearly Explained!!! | en | StatQuest with Josh Starmer | https://www.youtube.com/watch?v=viZrOnJclY0 | https://www.youtube-nocookie.com/embed/viZrOnJclY0 | ۱۴۰۵/۰۹/۱۶ | بردار معنایی و Word2Vec | در دسترس — embed فعال |
 | 18 | ۱۰ | تعبیه کلمات (Word Embedding) در پردازش زبان طبیعی | fa | آموزش NLP فارسی (آپارات) | https://www.aparat.com/v/c51msb9 | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | word embedding فارسی | در دسترس — فقط لینک |
 | 19 | ۱۰ | پردازش زبان طبیعی — Word Embedding و Word2Vec | fa | سری آموزش پردازش زبان طبیعی فارسی | https://www.youtube.com/watch?v=091vE2o1AJc | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | word embedding فارسی | در دسترس — فقط لینک |
+| 20 | ۱۱ | Attention in transformers, step-by-step | en | 3Blue1Brown | https://www.youtube.com/watch?v=eMlx5fFNoYc | https://www.youtube-nocookie.com/embed/eMlx5fFNoYc | ۱۴۰۵/۰۹/۱۶ | Q/K/V و ماتریس توجه بصری | در دسترس — embed فعال |
+| 21 | ۱۱ | آموزش ترنسفورمرها قسمت ۵: Attention و Multi-Head Attention | fa | سری آموزش ترنسفورمرها فارسی | https://www.youtube.com/watch?v=aaeXN0wKB4g | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | توجه فارسی | در دسترس — فقط لینک |
+| 22 | ۱۱ | یادگیری عمیق | ترنسفورمر | جلسه ۴۹ | fa | سری درس یادگیری عمیق فارسی | https://www.youtube.com/watch?v=a5VSA6DEq9M | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۶ | توجه در ترنسفورمر فارسی | در دسترس — فقط لینک |
