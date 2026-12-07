@@ -42,3 +42,6 @@
 | 34 | ۱۶ | Diffusion Models from scratch — DDPM PyTorch Implementation | en | سری آموزشی انگلیسی پیاده‌سازی DDPM | https://www.youtube.com/watch?v=vu6eKteJWew | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | پیاده‌سازی DDPM | در دسترس — فقط لینک |
 | 35 | ۱۶ | How I Understand Diffusion Models | en | ویدئو تحلیلی انگلیسی مدل‌های انتشار | https://www.youtube.com/watch?v=i2qSxMVeVLI | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | روایت مفهومی انتشار | در دسترس — فقط لینک |
 | 36 | ۱۶ | آموزش تخصصی Stable Diffusion | fa | سری آموزش فارسی استیبل دیفیوژن | https://www.youtube.com/playlist?list=PLYaIbc8xS60HpsNoF1DdHLaX2sv_OSPMg | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | کاربرد استیبل دیفیوژن فارسی | در دسترس — فقط لینک |
+| 37 | ۱۷ | FastAPI for Machine Learning — Deploy ML Models as APIs | en | آموزش انگلیسی استقرار ML با FastAPI | https://www.youtube.com/watch?v=2tagcO5v9aw | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | سرویس مدل با FastAPI | در دسترس — فقط لینک |
+| 38 | ۱۷ | FastAPI for Machine Learning (پلی‌لیست CampusX) | en | CampusX | https://www.youtube.com/playlist?list=PLKnIA16_RmvZ41tjbKB2ZnwchfniNsMuQ | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | پلی‌لیست دانشگاهی استقرار | در دسترس — فقط لینک |
+| 39 | ۱۷ | آموزش API نویسی با FastAPI (فارسی) | fa | پلی‌لیست فارسی FastAPI | https://www.youtube.com/playlist?list=PLVN7DLFGYaP46oDpQtSnOR6vguu_YpUM9 | — (کارت + لینک) | ۱۴۰۵/۰۹/۱۸ | FastAPI فارسی | در دسترس — فقط لینک |
